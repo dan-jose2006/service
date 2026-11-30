@@ -1,0 +1,52 @@
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { DetectionProvider } from './context/DetectionContext';
+import { AppLayout } from './components/layout/AppLayout';
+import { OverviewPage } from './pages/OverviewPage';
+import { DetectionPage } from './pages/DetectionPage';
+import { BatchPage } from './pages/BatchPage';
+import { VideoPage } from './pages/VideoPage';
+import { LivePage } from './pages/LivePage';
+import { AnalyticsPage } from './pages/AnalyticsPage';
+import { HistoryPage } from './pages/HistoryPage';
+import { ModelPage } from './pages/ModelPage';
+import { SystemPage } from './pages/SystemPage';
+import { SettingsPage } from './pages/SettingsPage';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      staleTime: 1000 * 30, // 30s
+    },
+  },
+});
+
+export const App: React.FC = () => {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <DetectionProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<AppLayout />}>
+              <Route index element={<OverviewPage />} />
+              <Route path="detection" element={<DetectionPage />} />
+              <Route path="batch" element={<BatchPage />} />
+              <Route path="video" element={<VideoPage />} />
+              <Route path="live" element={<LivePage />} />
+              <Route path="analytics" element={<AnalyticsPage />} />
+              <Route path="history" element={<HistoryPage />} />
+              <Route path="model" element={<ModelPage />} />
+              <Route path="system" element={<SystemPage />} />
+              <Route path="settings" element={<SettingsPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </DetectionProvider>
+    </QueryClientProvider>
+  );
+};
+export default App;
+

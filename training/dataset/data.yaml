@@ -1,0 +1,9 @@
+# RiceGuard AI Object Detection Dataset
+path: D:/service learning/training/dataset
+train: images/train
+val: images/val
+
+# Classes
+names:
+  0: weed
+  1: crop

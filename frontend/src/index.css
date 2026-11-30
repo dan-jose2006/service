@@ -1,0 +1,68 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 195 25% 5%;
+    --foreground: 210 20% 98%;
+  }
+
+  body {
+    background-color: #0B0F10;
+    color: #F3F4F6;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* Custom subtle scrollbars */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0B0F10;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #222B2E;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #323E44;
+  }
+}
+
+/* Glass & Card styles */
+.rice-card {
+  background: #12181B;
+  border: 1px solid #222B2E;
+  border-radius: 0.75rem;
+}
+
+.rice-card-hover {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rice-card-hover:hover {
+  border-color: #323E44;
+  background: #141C1F;
+}
+
+.rice-badge-emerald {
+  background: rgba(16, 185, 129, 0.12);
+  color: #34D399;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.rice-badge-amber {
+  background: rgba(245, 158, 11, 0.12);
+  color: #FBBF24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.rice-badge-demo {
+  background: rgba(245, 158, 11, 0.15);
+  color: #FBBF24;
+  border: 1px dashed rgba(245, 158, 11, 0.5);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}

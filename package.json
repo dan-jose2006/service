@@ -1,0 +1,17 @@
+{
+  "name": "riceguard-ai",
+  "version": "1.0.0",
+  "description": "Intelligent Rice Crop Weed Detection and Monitoring Platform",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -p \"[{name}]\" -n \"BACKEND,FRONTEND\" -c \"cyan.bold,green.bold\" \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "node run-backend.js",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "build": "npm run build --prefix frontend",
+    "setup:backend": "node setup-backend.js",
+    "test:backend": "node test-backend.js"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
