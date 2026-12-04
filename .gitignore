@@ -4,6 +4,7 @@ __pycache__/
 *$py.class
 backend/venv/
 venv/
+.venv/
 .pytest_cache/
 *.sqlite3
 *.db
@@ -11,25 +12,35 @@ riceguard.db
 
 # Node / Frontend
 node_modules/
+node_modules - Copy/
 frontend/node_modules/
 frontend/dist/
 .DS_Store
 
-# Storage items (keep directory structure, ignore user uploads)
+# Archives
+*.zip
+
+# Storage items (keep directory structure & trained 50k model artifacts, ignore user uploads)
 storage/uploads/*
 !storage/uploads/.gitkeep
 storage/processed/*
 !storage/processed/.gitkeep
 storage/models/*
 !storage/models/.gitkeep
+!storage/models/*.onnx
+!storage/models/*.pt
+!storage/models/*.yaml
+!storage/models/*.json
+RiceGuard_Kaggle_50k_Models/
 
-# Environment
+# Environment (NEVER commit secrets)
 .env
 .env.local
+.env.production
+.env.*.local
 
 # Logs
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-

@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     MODEL_PATH: str = str(BASE_DIR / "storage" / "models" / "rice_weed_detector.onnx")
     MODEL_FORMAT: str = "onnx"  # 'onnx' or 'pytorch'
     INFERENCE_DEVICE: str = "auto"  # 'auto', 'cpu', 'cuda'
-    CONFIDENCE_THRESHOLD: float = 0.40
+    CONFIDENCE_THRESHOLD: float = 0.20
 
     # Upload constraints
     MAX_UPLOAD_SIZE_MB: int = 50

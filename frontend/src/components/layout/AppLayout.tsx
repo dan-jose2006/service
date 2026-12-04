@@ -26,7 +26,7 @@ export const AppLayout: React.FC = () => {
   }, []);
 
   return (
-    <div className="flex h-screen bg-[#0B0F10] text-[#F3F4F6] overflow-hidden">
+    <div className="flex h-screen bg-slate-50 text-slate-900 overflow-hidden">
       {/* Sidebar */}
       <Sidebar
         isCollapsed={isSidebarCollapsed}
@@ -40,7 +40,7 @@ export const AppLayout: React.FC = () => {
           inferenceMode={inferenceMode}
         />
 
-        <main className="flex-1 overflow-y-auto p-6 bg-[#0B0F10]">
+        <main className="flex-1 overflow-y-auto p-6 agri-canvas">
           <Outlet context={{ backendConnected, inferenceMode }} />
         </main>
       </div>

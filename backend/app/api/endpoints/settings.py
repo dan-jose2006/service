@@ -9,7 +9,7 @@ router = APIRouter(prefix="/settings", tags=["Settings"])
 
 
 class SettingsUpdateSchema(BaseModel):
-    confidence_threshold: float = Field(0.40, ge=0.1, le=0.99)
+    confidence_threshold: float = Field(0.20, ge=0.10, le=0.99)
     inference_mode: str = Field("demo", description="'demo' or 'production'")
     theme_preference: str = Field("dark", description="UI theme preference")
 

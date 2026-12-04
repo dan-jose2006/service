@@ -39,7 +39,7 @@ class ImageService:
         db: Session,
         analysis_type: str = "image",
         batch_id: Optional[int] = None,
-        confidence_threshold: float = 0.40,
+        confidence_threshold: float = 0.20,
     ) -> Analysis:
         # 1. Decode image via PIL (robust across all platforms)
         try:

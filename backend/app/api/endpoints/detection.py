@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import desc
 
 from backend.app.database.session import get_db
-from backend.app.core.config import settings
+from backend.app.core.config import BASE_DIR, settings
 from backend.app.models.entities import Analysis, Detection, Batch
 from backend.app.schemas.analysis import AnalysisResponse, AnalysisListResponse
 from backend.app.schemas.detection import DetectionItem, BoundingBox
@@ -64,7 +64,7 @@ def to_analysis_response(a: Analysis) -> AnalysisResponse:
 @router.post("/analyze", response_model=AnalysisResponse)
 async def analyze_image(
     file: UploadFile = File(...),
-    confidence_threshold: float = Form(0.40),
+    confidence_threshold: float = Form(0.20),
     analysis_type: str = Form("image"),
     db: Session = Depends(get_db)
 ):
@@ -91,7 +91,7 @@ async def analyze_image(
 async def analyze_batch(
     files: List[UploadFile] = File(...),
     batch_name: Optional[str] = Form(None),
-    confidence_threshold: float = Form(0.40),
+    confidence_threshold: float = Form(0.20),
     db: Session = Depends(get_db)
 ):
     """
@@ -218,7 +218,7 @@ def delete_analysis(analysis_id: int, db: Session = Depends(get_db)):
     # Safely remove files from disk if present
     for path_str in [analysis.original_path, analysis.annotated_path]:
         if path_str:
-            full_p = settings.BASE_DIR / path_str
+            full_p = BASE_DIR / path_str
             if full_p.exists() and full_p.is_file():
                 try:
                     full_p.unlink()

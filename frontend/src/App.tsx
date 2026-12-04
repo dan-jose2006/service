@@ -31,8 +31,10 @@ export const App: React.FC = () => {
           <Routes>
             <Route path="/" element={<AppLayout />}>
               <Route index element={<OverviewPage />} />
-              <Route path="detection" element={<DetectionPage />} />
-              <Route path="batch" element={<BatchPage />} />
+              <Route path="detection" element={<DetectionPage mode="detection" />} />
+              <Route path="classification" element={<DetectionPage mode="classification" />} />
+              <Route path="batch" element={<BatchPage mode="batch" />} />
+              <Route path="datasets" element={<BatchPage mode="datasets" />} />
               <Route path="video" element={<VideoPage />} />
               <Route path="live" element={<LivePage />} />
               <Route path="analytics" element={<AnalyticsPage />} />

@@ -19,25 +19,25 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseStyles =
-    'inline-flex items-center justify-center font-medium rounded-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#0B0F10] disabled:opacity-50 disabled:cursor-not-allowed select-none';
+    'inline-flex items-center justify-center font-semibold tracking-tight rounded-lg transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:opacity-45 disabled:cursor-not-allowed select-none';
 
   const variantStyles = {
     primary:
-      'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm hover:shadow-emerald-500/10 focus:ring-emerald-500 active:bg-emerald-700',
+      'bg-gradient-to-b from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-[0_2px_10px_-3px_rgba(5,150,105,0.6)] hover:shadow-[0_6px_18px_-6px_rgba(5,150,105,0.65)] active:translate-y-px',
     secondary:
-      'bg-[#1A2328] hover:bg-[#222E34] text-[#F3F4F6] border border-[#2D3C43] focus:ring-[#2D3C43]',
+      'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 hover:border-slate-300 shadow-sm',
     outline:
-      'bg-transparent hover:bg-[#161E22] text-[#F3F4F6] border border-[#2A353A] hover:border-[#38464E] focus:ring-emerald-500',
+      'bg-transparent hover:bg-slate-50 text-slate-700 border border-slate-200 hover:border-emerald-500/40 hover:text-emerald-800',
     danger:
-      'bg-red-950/60 hover:bg-red-900/80 text-red-300 border border-red-800/60 focus:ring-red-500',
+      'bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 hover:border-red-300',
     ghost:
-      'bg-transparent hover:bg-[#161E22] text-[#9CA3AF] hover:text-[#F3F4F6] focus:ring-[#2A353A]',
+      'bg-transparent hover:bg-slate-100 text-slate-500 hover:text-slate-900',
   };
 
   const sizeStyles = {
     sm: 'text-xs px-2.5 py-1.5 gap-1.5',
-    md: 'text-sm px-4 py-2 gap-2',
-    lg: 'text-base px-5 py-2.5 gap-2.5',
+    md: 'text-[13px] px-4 py-2 gap-2',
+    lg: 'text-sm px-5 py-2.5 gap-2.5',
   };
 
   return (

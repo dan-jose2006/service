@@ -88,10 +88,10 @@ export const HistoryPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto space-y-6">
       {/* Header and Search Controls */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-xl bg-[#12181B] border border-[#222E34]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-xl bg-[#ffffff] border border-[#e2e8f0]">
         <div>
-          <h2 className="text-xl font-bold text-[#F3F4F6] tracking-tight">Detection History</h2>
-          <p className="text-xs text-[#9CA3AF] mt-0.5">
+          <h2 className="text-xl font-bold text-[#0f172a] tracking-tight">Detection History</h2>
+          <p className="text-xs text-[#475569] mt-0.5">
             Archival repository of all processed crop inspections and weed evaluations
           </p>
         </div>
@@ -99,13 +99,13 @@ export const HistoryPage: React.FC = () => {
         {/* Filter Controls */}
         <form onSubmit={handleSearchSubmit} className="flex flex-wrap items-center gap-3">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#64748b] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search filename..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 pr-3 py-1.5 rounded-lg bg-[#0E1416] border border-[#222E34] text-xs text-[#F3F4F6] focus:outline-none focus:border-emerald-500 w-44"
+              className="pl-8 pr-3 py-1.5 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] text-xs text-[#0f172a] focus:outline-none focus:border-emerald-500 w-44"
             />
           </div>
 
@@ -115,7 +115,7 @@ export const HistoryPage: React.FC = () => {
               setAnalysisType(e.target.value);
               setPage(1);
             }}
-            className="px-2.5 py-1.5 rounded-lg bg-[#0E1416] border border-[#222E34] text-xs text-[#F3F4F6] focus:outline-none focus:border-emerald-500"
+            className="px-2.5 py-1.5 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] text-xs text-[#0f172a] focus:outline-none focus:border-emerald-500"
           >
             <option value="all">All Types</option>
             <option value="image">Single Image</option>
@@ -149,7 +149,7 @@ export const HistoryPage: React.FC = () => {
           {analyses.length > 0 ? (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#0E1416] text-[#9CA3AF] border-b border-[#1E272B] uppercase text-[10px] tracking-wider font-semibold">
+                <thead className="bg-slate-50 text-slate-500 border-b border-slate-200/80 uppercase text-[10px] tracking-wider font-semibold">
                   <tr>
                     <th className="p-4">Thumbnail</th>
                     <th className="p-4">File Name</th>
@@ -161,11 +161,11 @@ export const HistoryPage: React.FC = () => {
                     <th className="p-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1E272B]">
+                <tbody className="divide-y divide-[#e2e8f0]">
                   {analyses.map((item) => (
-                    <tr key={item.id} className="hover:bg-[#141C1F] transition-colors">
+                    <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="p-4">
-                        <div className="w-10 h-10 rounded-lg bg-[#182226] border border-[#27353C] overflow-hidden flex items-center justify-center">
+                        <div className="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center ring-1 ring-white">
                           {item.annotated_url || item.original_url ? (
                             <img
                               src={item.annotated_url || item.original_url}
@@ -173,11 +173,11 @@ export const HistoryPage: React.FC = () => {
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <FileImage className="w-4 h-4 text-[#6B7280]" />
+                            <FileImage className="w-4 h-4 text-[#64748b]" />
                           )}
                         </div>
                       </td>
-                      <td className="p-4 font-semibold text-[#F3F4F6] max-w-xs truncate">
+                      <td className="p-4 font-semibold text-[#0f172a] max-w-xs truncate">
                         {item.filename}
                       </td>
                       <td className="p-4">
@@ -186,24 +186,24 @@ export const HistoryPage: React.FC = () => {
                         </Badge>
                       </td>
                       <td className="p-4">
-                        <span className="font-bold text-amber-400">
+                        <span className="font-bold text-amber-600">
                           {item.weed_detections} weeds
                         </span>
                       </td>
-                      <td className="p-4 font-mono text-emerald-400">
+                      <td className="p-4 font-mono text-emerald-600">
                         {(item.confidence_avg * 100).toFixed(1)}%
                       </td>
-                      <td className="p-4 text-[#9CA3AF] font-mono">
+                      <td className="p-4 text-[#475569] font-mono">
                         {item.processing_time_ms.toFixed(0)} ms
                       </td>
-                      <td className="p-4 text-[#6B7280]">
+                      <td className="p-4 text-[#64748b]">
                         {new Date(item.created_at).toLocaleString()}
                       </td>
                       <td className="p-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => setSelectedAnalysis(item)}
-                            className="p-1.5 rounded-lg text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#1A2328] transition-colors"
+                            className="p-1.5 rounded-lg text-[#475569] hover:text-[#0f172a] hover:bg-[#f1f5f9] transition-colors"
                             title="Inspect details"
                           >
                             <Eye className="w-4 h-4" />
@@ -211,14 +211,14 @@ export const HistoryPage: React.FC = () => {
                           <a
                             href={item.annotated_url || item.original_url}
                             download={`riceguard_${item.id}.jpg`}
-                            className="p-1.5 rounded-lg text-[#9CA3AF] hover:text-emerald-400 hover:bg-[#1A2328] transition-colors"
+                            className="p-1.5 rounded-lg text-[#475569] hover:text-emerald-600 hover:bg-[#f1f5f9] transition-colors"
                             title="Download image"
                           >
                             <Download className="w-4 h-4" />
                           </a>
                           <button
                             onClick={() => setItemToDelete(item)}
-                            className="p-1.5 rounded-lg text-[#9CA3AF] hover:text-red-400 hover:bg-[#1A2328] transition-colors"
+                            className="p-1.5 rounded-lg text-[#475569] hover:text-red-600 hover:bg-[#f1f5f9] transition-colors"
                             title="Delete record"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -242,7 +242,7 @@ export const HistoryPage: React.FC = () => {
 
         {/* Pagination Footer */}
         {pages > 1 && (
-          <div className="p-4 border-t border-[#1E272B] bg-[#0E1416]/50 flex items-center justify-between text-xs text-[#9CA3AF]">
+          <div className="p-4 border-t border-[#e2e8f0] bg-[#f8fafc]/50 flex items-center justify-between text-xs text-[#475569]">
             <span>
               Page {page} of {pages} ({totalCount} total)
             </span>
@@ -283,10 +283,10 @@ export const HistoryPage: React.FC = () => {
             {/* Image Preview Side by Side */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <span className="text-xs font-semibold text-[#9CA3AF] block mb-1.5">
+                <span className="text-xs font-semibold text-[#475569] block mb-1.5">
                   Annotated Image (Bounding Overlays)
                 </span>
-                <div className="rounded-xl overflow-hidden bg-black border border-[#222E34] aspect-video flex items-center justify-center">
+                <div className="rounded-xl overflow-hidden bg-black border border-[#e2e8f0] aspect-video flex items-center justify-center">
                   <img
                     src={selectedAnalysis.annotated_url || selectedAnalysis.original_url}
                     alt="Annotated"
@@ -295,10 +295,10 @@ export const HistoryPage: React.FC = () => {
                 </div>
               </div>
               <div>
-                <span className="text-xs font-semibold text-[#9CA3AF] block mb-1.5">
+                <span className="text-xs font-semibold text-[#475569] block mb-1.5">
                   Original Source Image
                 </span>
-                <div className="rounded-xl overflow-hidden bg-black border border-[#222E34] aspect-video flex items-center justify-center">
+                <div className="rounded-xl overflow-hidden bg-black border border-[#e2e8f0] aspect-video flex items-center justify-center">
                   <img
                     src={selectedAnalysis.original_url}
                     alt="Original"
@@ -310,12 +310,12 @@ export const HistoryPage: React.FC = () => {
 
             {/* Detections Breakdown Table */}
             <div>
-              <span className="text-xs font-semibold text-[#F3F4F6] block mb-2">
+              <span className="text-xs font-semibold text-[#0f172a] block mb-2">
                 Detected Species ({selectedAnalysis.detections.length})
               </span>
-              <div className="border border-[#1E272B] rounded-lg overflow-hidden max-h-48 overflow-y-auto">
+              <div className="border border-[#e2e8f0] rounded-lg overflow-hidden max-h-48 overflow-y-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#0E1416] text-[#9CA3AF] text-[10px] uppercase font-semibold">
+                  <thead className="bg-slate-50 text-slate-500 text-[10px] uppercase tracking-wider font-semibold">
                     <tr>
                       <th className="p-2.5">Class Label</th>
                       <th className="p-2.5">Botanical Name</th>
@@ -324,12 +324,12 @@ export const HistoryPage: React.FC = () => {
                       <th className="p-2.5">Bounding Box</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#1E272B]">
+                  <tbody className="divide-y divide-[#e2e8f0]">
                     {selectedAnalysis.detections.map((d, i) => (
-                      <tr key={i} className="hover:bg-[#141C1F]">
-                        <td className="p-2.5 font-semibold text-[#F3F4F6]">{d.class_label}</td>
-                        <td className="p-2.5 text-[#9CA3AF] italic">{d.scientific_name || '—'}</td>
-                        <td className="p-2.5 text-emerald-400 font-mono">
+                      <tr key={i} className="hover:bg-slate-50/80 transition-colors">
+                        <td className="p-2.5 font-semibold text-[#0f172a]">{d.class_label}</td>
+                        <td className="p-2.5 text-[#475569] italic">{d.scientific_name || '—'}</td>
+                        <td className="p-2.5 text-emerald-600 font-mono">
                           {(d.confidence * 100).toFixed(1)}%
                         </td>
                         <td className="p-2.5">
@@ -346,7 +346,7 @@ export const HistoryPage: React.FC = () => {
                             {d.severity_level}
                           </Badge>
                         </td>
-                        <td className="p-2.5 font-mono text-[11px] text-[#6B7280]">
+                        <td className="p-2.5 font-mono text-[11px] text-[#64748b]">
                           [x: {d.bbox.x}, y: {d.bbox.y}, w: {d.bbox.width}, h: {d.bbox.height}]
                         </td>
                       </tr>
@@ -369,9 +369,9 @@ export const HistoryPage: React.FC = () => {
           maxWidth="md"
         >
           <div className="space-y-4">
-            <p className="text-xs text-[#9CA3AF] leading-relaxed">
+            <p className="text-xs text-[#475569] leading-relaxed">
               Are you sure you want to permanently delete the detection record for{' '}
-              <strong className="text-[#F3F4F6]">{itemToDelete.filename}</strong> and its
+              <strong className="text-[#0f172a]">{itemToDelete.filename}</strong> and its
               corresponding images stored on disk?
             </p>
             <div className="flex items-center justify-end gap-2.5 pt-2">

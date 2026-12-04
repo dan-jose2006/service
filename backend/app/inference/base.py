@@ -26,7 +26,7 @@ class BaseInferenceEngine(ABC):
     def predict(
         self,
         image: np.ndarray,
-        confidence_threshold: float = 0.40
+        confidence_threshold: float = 0.20
     ) -> Tuple[List[DetectionItem], float]:
         """
         Run inference on an RGB/BGR numpy image array.

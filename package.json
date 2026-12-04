@@ -9,7 +9,8 @@
     "dev:frontend": "npm run dev --prefix frontend",
     "build": "npm run build --prefix frontend",
     "setup:backend": "node setup-backend.js",
-    "test:backend": "node test-backend.js"
+    "test:backend": "node test-backend.js",
+    "deploy": "python deploy_hf.py"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"

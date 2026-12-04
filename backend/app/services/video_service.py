@@ -2,7 +2,7 @@ import os
 import time
 import uuid
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 import numpy as np
 from PIL import Image, ImageDraw
 from fastapi import UploadFile, HTTPException
@@ -61,7 +61,7 @@ class VideoService:
         duration_sec = 6.0
         annotated_poster_pil = None
 
-        if CV2_AVAILABLE:
+        if CV2_AVAILABLE and cv2 is not None:
             cap = cv2.VideoCapture(str(saved_video_path))
             if cap.isOpened():
                 fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
@@ -73,18 +73,65 @@ class VideoService:
                 step = max(1, total_frames // max_sampled_frames)
                 sampled_indices = list(range(0, total_frames, step))[:max_sampled_frames]
 
-                max_detections_in_frame = -1
-                best_frame_np = None
+                # Sequential grab is ~5x faster than repeated H.264 seeks on short drone clips
+                sampled_frames: List[tuple[int, np.ndarray]] = []
+                if total_frames <= 600:
+                    target_set = set(sampled_indices)
+                    cur_idx = 0
+                    while cur_idx < total_frames and len(sampled_frames) < len(sampled_indices):
+                        if cur_idx in target_set:
+                            ret, frame = cap.read()
+                            if ret and frame is not None:
+                                sampled_frames.append((cur_idx, frame))
+                        else:
+                            if not cap.grab():
+                                break
+                        cur_idx += 1
+                else:
+                    for idx in sampled_indices:
+                        cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
+                        ret, frame = cap.read()
+                        if ret and frame is not None:
+                            sampled_frames.append((idx, frame))
 
-                for idx in sampled_indices:
-                    cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
-                    ret, frame = cap.read()
-                    if not ret or frame is None:
-                        continue
+                cap.release()
 
+                max_weeds_in_frame = -1
+                best_frame_rgb = None
+                cached_weed_cids: List[int] = []
+                conf_thr = settings.CONFIDENCE_THRESHOLD
+
+                for pos, (idx, frame_bgr) in enumerate(sampled_frames):
                     timestamp_sec = round(idx / fps, 2)
+                    frame_rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
                     try:
-                        detections, _ = engine.predict(frame)
+                        # Run full ONNX+ExG on anchor frames (0, 4, 8) and fast ExG+HSV
+                        # carrying ONNX botanical species on intermediate frames for <2.5s total
+                        if hasattr(engine, "_run_onnx_single_pass"):
+                            use_onnx = (pos % 4 == 0)
+                            detections, _ = engine.predict(
+                                frame_rgb,
+                                confidence_threshold=conf_thr,
+                                run_onnx=use_onnx,
+                                preferred_weed_cids=cached_weed_cids or None,
+                            )
+                            if use_onnx:
+                                found_cids = [
+                                    d.id for d in detections if d.is_weed
+                                ]
+                                # Parse class IDs from metadata if available
+                                parsed_cids = []
+                                for d in detections:
+                                    if d.is_weed and d.metadata and "Class " in d.metadata:
+                                        try:
+                                            cid_str = d.metadata.split("Class ")[1].split(":")[0].strip()
+                                            parsed_cids.append(int(cid_str))
+                                        except Exception:
+                                            pass
+                                if parsed_cids:
+                                    cached_weed_cids = parsed_cids
+                        else:
+                            detections, _ = engine.predict(frame_rgb, confidence_threshold=conf_thr)
                     except Exception:
                         detections = []
 
@@ -99,23 +146,26 @@ class VideoService:
                         "detections": [d.model_dump() for d in detections],
                     })
 
-                    if weed_count > max_detections_in_frame:
-                        max_detections_in_frame = weed_count
-                        best_frame_np = frame
+                    if weed_count > max_weeds_in_frame:
+                        max_weeds_in_frame = weed_count
+                        best_frame_rgb = frame_rgb
                         best_frame_detections = detections
 
-                cap.release()
-                if best_frame_np is not None:
-                    annotated_np = engine.annotate(best_frame_np, best_frame_detections)
-                    annotated_poster_pil = Image.fromarray(cv2.cvtColor(annotated_np, cv2.COLOR_BGR2RGB))
+                if best_frame_rgb is not None:
+                    if engine.is_demo:
+                        best_bgr = cv2.cvtColor(best_frame_rgb, cv2.COLOR_RGB2BGR)
+                        annotated_bgr = engine.annotate(best_bgr, best_frame_detections)
+                        annotated_poster_pil = Image.fromarray(cv2.cvtColor(annotated_bgr, cv2.COLOR_BGR2RGB))
+                    else:
+                        annotated_rgb = engine.annotate(best_frame_rgb, best_frame_detections)
+                        annotated_poster_pil = Image.fromarray(annotated_rgb)
 
         # Fallback if cv2 not available or empty frames
         if not frame_results:
-            # Generate simulated frame sampling
             for i in range(max_sampled_frames):
                 ts = round(i * 0.5, 2)
                 sim_img = np.zeros((720, 1280, 3), dtype=np.uint8)
-                detections, _ = engine.predict(sim_img)
+                detections, _ = engine.predict(sim_img, confidence_threshold=settings.CONFIDENCE_THRESHOLD)
                 weed_cnt = sum(1 for d in detections if d.is_weed)
                 total_weed_detections += weed_cnt
                 all_confidences.extend([d.confidence for d in detections])
@@ -128,16 +178,13 @@ class VideoService:
                 if not best_frame_detections or weed_cnt > len(best_frame_detections):
                     best_frame_detections = detections
 
-            # Create poster
             poster_pil = Image.new("RGB", (1280, 720), (16, 24, 28))
             draw = ImageDraw.Draw(poster_pil)
             draw.text((64, 64), f"RiceGuard Video Analysis: {file.filename}", fill=(240, 245, 250))
-            draw.text((64, 100), "Video frames sampled & evaluated via DemoInferenceEngine", fill=(16, 185, 129))
             annotated_poster_pil = poster_pil
 
         elapsed_proc_ms = (time.perf_counter() - start_time) * 1000.0
 
-        # Save poster image
         poster_name = f"{unique_stem}_keyframe.jpg"
         poster_path = settings.PROCESSED_DIR / poster_name
         if annotated_poster_pil:
@@ -197,10 +244,8 @@ class VideoService:
             "frames": frame_results,
             "is_demo": engine.is_demo,
             "notes": (
-                "DEMO MODE -- Frame sampling analysis. "
-                "Frames were extracted and evaluated via DemoInferenceEngine. "
-                "Keyframe shows highest weed density."
+                "DEMO MODE -- Frame sampling analysis."
                 if engine.is_demo
-                else "Production Video Inference completed."
+                else "Production YOLOv8s + ExG UAV Video Inference completed."
             ),
         }

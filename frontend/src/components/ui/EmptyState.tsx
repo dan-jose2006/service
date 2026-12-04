@@ -21,13 +21,13 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 }) => {
   return (
     <div
-      className={`flex flex-col items-center justify-center p-10 text-center rounded-xl border border-dashed border-[#222E34] bg-[#0E1315]/40 ${className}`}
+      className={`flex flex-col items-center justify-center p-10 text-center rounded-xl border border-dashed border-slate-300 bg-slate-50/60 ${className}`}
     >
-      <div className="w-12 h-12 rounded-xl bg-emerald-950/40 border border-emerald-800/40 flex items-center justify-center text-emerald-400 mb-4">
+      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 flex items-center justify-center text-emerald-600 mb-4 shadow-sm">
         {icon || <Sprout className="w-6 h-6" />}
       </div>
-      <h4 className="text-sm font-semibold text-[#F3F4F6] mb-1">{title}</h4>
-      <p className="text-xs text-[#9CA3AF] max-w-sm mb-5 leading-relaxed">{description}</p>
+      <h4 className="text-sm font-semibold text-slate-900 tracking-tight mb-1">{title}</h4>
+      <p className="text-xs text-slate-500 max-w-sm mb-5 leading-relaxed">{description}</p>
       {actionLabel && onAction && (
         <Button size="sm" variant="primary" onClick={onAction}>
           {actionLabel}

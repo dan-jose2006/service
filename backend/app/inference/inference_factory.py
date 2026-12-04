@@ -1,5 +1,6 @@
 import logging
-from backend.app.core.config import settings
+from pathlib import Path
+from backend.app.core.config import BASE_DIR, settings
 from backend.app.inference.base import BaseInferenceEngine
 from backend.app.inference.demo_engine import DemoInferenceEngine
 from backend.app.inference.onnx_engine import ONNXInferenceEngine
@@ -8,6 +9,18 @@ from backend.app.inference.pytorch_engine import PyTorchInferenceEngine
 logger = logging.getLogger("riceguard.inference")
 
 _ENGINE_INSTANCE: BaseInferenceEngine | None = None
+
+
+def _resolve_model_candidate(configured_path: str, fallback_file: Path) -> str:
+    p = Path(configured_path)
+    if p.exists():
+        return str(p)
+    rel = BASE_DIR / configured_path
+    if rel.exists():
+        return str(rel)
+    if fallback_file.exists():
+        return str(fallback_file)
+    return configured_path
 
 
 class InferenceEngineFactory:
@@ -27,20 +40,11 @@ class InferenceEngineFactory:
         logger.info(f"Initializing RiceGuard Inference Engine. Mode: {mode}, Format: {model_format}")
 
         if mode == "production":
-            pt_candidate = settings.MODELS_DIR / "rice_weed_detector.pt"
             onnx_candidate = settings.MODELS_DIR / "rice_weed_detector.onnx"
+            pt_candidate = settings.MODELS_DIR / "rice_weed_detector.pt"
 
-            if model_format in ("pytorch", "torch", "yolo") or pt_candidate.exists():
-                chosen_path = str(pt_candidate) if pt_candidate.exists() else model_path
-                engine = PyTorchInferenceEngine(model_path=chosen_path, device=device)
-                if not engine.is_loaded:
-                    logger.warning(
-                        f"Production PyTorch model failed to load from '{chosen_path}'. "
-                        "Engine reports not connected."
-                    )
-                return engine
-            elif model_format == "onnx" or onnx_candidate.exists():
-                chosen_path = str(onnx_candidate) if onnx_candidate.exists() else model_path
+            if model_format == "onnx":
+                chosen_path = _resolve_model_candidate(model_path, onnx_candidate)
                 engine = ONNXInferenceEngine(model_path=chosen_path, device=device)
                 if not engine.is_loaded:
                     logger.warning(
@@ -48,9 +52,24 @@ class InferenceEngineFactory:
                         "Engine reports not connected."
                     )
                 return engine
-            else:
-                logger.error(f"Unknown production MODEL_FORMAT '{model_format}'. Falling back to demo engine.")
-                return DemoInferenceEngine()
+
+            if model_format in ("pytorch", "torch", "yolo"):
+                chosen_path = _resolve_model_candidate(model_path, pt_candidate)
+                engine = PyTorchInferenceEngine(model_path=chosen_path, device=device)
+                if not engine.is_loaded:
+                    logger.warning(
+                        f"Production PyTorch model failed to load from '{chosen_path}'. "
+                        "Engine reports not connected."
+                    )
+                return engine
+
+            if onnx_candidate.exists():
+                return ONNXInferenceEngine(model_path=str(onnx_candidate), device=device)
+            if pt_candidate.exists():
+                return PyTorchInferenceEngine(model_path=str(pt_candidate), device=device)
+
+            logger.error(f"Unknown production MODEL_FORMAT '{model_format}'. Falling back to demo engine.")
+            return DemoInferenceEngine()
 
         # Default to Demo Engine
         return DemoInferenceEngine()

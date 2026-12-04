@@ -1,0 +1,17 @@
+path: /tmp/riceguard_50k
+train: images/train
+val: images/val
+nc: 12
+names:
+  0: Oryza_sativa_Rice
+  1: Alternanthera_philoxeroide
+  2: Centella_asiatica
+  3: Commelina_benghalensis
+  4: Cyperus_ochraceus
+  5: Fimbristylis_littoralis
+  6: Ipomoea_aquatic
+  7: Marsilea_minuta
+  8: Panicum_repens
+  9: Paspalum_scrobiculatum
+  10: Pteris_vittata
+  11: Synedrella_nodiflora

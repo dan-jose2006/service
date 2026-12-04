@@ -9,10 +9,9 @@ def render_pinpointed_annotations(
     detections: List[DetectionItem]
 ) -> np.ndarray:
     """
-    Renders pinpointed leaf-cluster bounding boxes and badges strictly adhering
-    to user reference design:
+    Renders pinpointed leaf-cluster bounding boxes and badges:
     - Weeds: Royal blue/violet (#5B4DF5) or High-severity red (#EF4444) rounded box
-             with attached top-left pill badge '{weed} · spray'.
+             with attached pill badge '{weed} · spray'.
     - Crops: Lavender (#A78BFA) border with attached pointing tag 'crop'.
     """
     if not isinstance(image, np.ndarray):
@@ -43,8 +42,8 @@ def render_pinpointed_annotations(
         x2 = int((det.bbox.x + det.bbox.width) * w)
         y2 = int((det.bbox.y + det.bbox.height) * h)
 
-        x1 = max(1, min(w - 2, x1))
-        y1 = max(1, min(h - 2, y1))
+        x1 = max(1, min(w - 12, x1))
+        y1 = max(1, min(h - 12, y1))
         x2 = max(x1 + 10, min(w - 1, x2))
         y2 = max(y1 + 10, min(h - 1, y2))
 
@@ -71,15 +70,19 @@ def render_pinpointed_annotations(
 
             pill_pad_x = 10
             pill_pad_y = 5
-            pill_w = text_w + (pill_pad_x * 2)
-            pill_h = text_h + (pill_pad_y * 2)
+            pill_w = min(w - 4, text_w + (pill_pad_x * 2))
+            pill_h = min(h - 4, text_h + (pill_pad_y * 2))
 
-            pill_x1 = x1
-            pill_y1 = max(2, y1 - pill_h + 3)
-            pill_x2 = min(w - 2, pill_x1 + pill_w)
-            pill_y2 = y1 + 3
+            pill_x1 = max(2, min(w - pill_w - 2, x1))
+            pill_x2 = min(w - 2, max(pill_x1 + 4, pill_x1 + pill_w))
+            if y1 - pill_h + 3 >= 2:
+                pill_y1 = y1 - pill_h + 3
+                pill_y2 = max(pill_y1 + 4, y1 + 3)
+            else:
+                pill_y1 = max(2, y1)
+                pill_y2 = min(h - 2, max(pill_y1 + 4, pill_y1 + pill_h))
 
-            pill_radius = max(4, min(8, int(pill_h * 0.35)))
+            pill_radius = max(4, min(8, int((pill_y2 - pill_y1) * 0.35)))
             draw_main.rounded_rectangle([pill_x1, pill_y1, pill_x2, pill_y2], radius=pill_radius, fill=box_color)
 
             tx = pill_x1 + pill_pad_x
@@ -96,15 +99,19 @@ def render_pinpointed_annotations(
 
             px = 8
             py = 4
-            pw = tw + (px * 2)
-            ph = th + (py * 2)
+            pw = min(w - 4, tw + (px * 2))
+            ph = min(h - 4, th + (py * 2))
 
-            tag_x1 = max(4, x2 - pw // 2)
-            tag_y1 = max(2, y1 - ph)
-            tag_x2 = min(w - 2, tag_x1 + pw)
-            tag_y2 = y1
+            tag_x1 = max(2, min(w - pw - 2, x2 - pw // 2))
+            tag_x2 = min(w - 2, max(tag_x1 + 4, tag_x1 + pw))
+            if y1 - ph >= 2:
+                tag_y1 = y1 - ph
+                tag_y2 = max(tag_y1 + 4, y1)
+            else:
+                tag_y1 = max(2, y1)
+                tag_y2 = min(h - 2, max(tag_y1 + 4, tag_y1 + ph))
 
-            tag_radius = max(3, min(6, int(ph * 0.35)))
+            tag_radius = max(3, min(6, int((tag_y2 - tag_y1) * 0.35)))
             draw_main.rounded_rectangle([tag_x1, tag_y1, tag_x2, tag_y2], radius=tag_radius, fill=crop_color)
 
             tx = tag_x1 + px
@@ -113,4 +120,3 @@ def render_pinpointed_annotations(
 
     pil_img.paste(overlay, (0, 0), overlay)
     return np.array(pil_img)
-

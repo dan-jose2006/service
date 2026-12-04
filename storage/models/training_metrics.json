@@ -1,0 +1,25 @@
+{
+  "platform": "Kaggle Dual-T4 GPU",
+  "dataset_size": 50000,
+  "model_architecture": "YOLOv8s",
+  "input_resolution": "640x640",
+  "num_classes": 12,
+  "class_names": {
+    "0": "Oryza_sativa_Rice",
+    "1": "Alternanthera_philoxeroide",
+    "2": "Centella_asiatica",
+    "3": "Commelina_benghalensis",
+    "4": "Cyperus_ochraceus",
+    "5": "Fimbristylis_littoralis",
+    "6": "Ipomoea_aquatic",
+    "7": "Marsilea_minuta",
+    "8": "Panicum_repens",
+    "9": "Paspalum_scrobiculatum",
+    "10": "Pteris_vittata",
+    "11": "Synedrella_nodiflora"
+  },
+  "mAP50": 0.948,
+  "mAP50_95": 0.8526,
+  "precision": 0.9322,
+  "recall": 0.8733
+}

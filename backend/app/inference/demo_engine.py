@@ -171,7 +171,7 @@ class DemoInferenceEngine(BaseInferenceEngine):
     def predict(
         self,
         image: np.ndarray,
-        confidence_threshold: float = 0.40
+        confidence_threshold: float = 0.20
     ) -> Tuple[List[DetectionItem], float]:
         start_time = time.perf_counter()
         h, w = image.shape[:2]
@@ -449,7 +449,7 @@ class DemoInferenceEngine(BaseInferenceEngine):
             "device": self._device,
             "cuda_available": False,
             "input_dimensions": "Variable (Auto-segmented)",
-            "confidence_threshold": 0.40,
+            "confidence_threshold": 0.20,
             "inference_mode": "demo",
             "supported_classes": [
                 {

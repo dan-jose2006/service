@@ -100,10 +100,25 @@ export interface SystemStatus {
 }
 
 export interface ClassMetadata {
+  class_id?: number;
+  raw_name?: string;
   name: string;
   scientific_name: string;
   type: string;
   severity: string;
+  is_weed?: boolean;
+}
+
+export interface ValidationTelemetry {
+  platform?: string;
+  dataset_size?: number;
+  model_architecture?: string;
+  input_resolution?: string;
+  num_classes?: number;
+  mAP50?: number;
+  mAP50_95?: number;
+  precision?: number;
+  recall?: number;
 }
 
 export interface ModelInfo {
@@ -119,6 +134,7 @@ export interface ModelInfo {
   confidence_threshold: number;
   inference_mode: string;
   supported_classes: ClassMetadata[];
+  training_metrics?: ValidationTelemetry | null;
   hpc_compatible: boolean;
   notes: string;
 }

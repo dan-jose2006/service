@@ -19,6 +19,7 @@ import {
   Layers,
   Database,
   ArrowUpRight,
+  Send,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -149,16 +150,16 @@ export const OverviewPage: React.FC = () => {
       {/* 1. Welcome Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="currentColor">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 shadow-[0_4px_14px_-4px_rgba(5,150,105,0.55)] flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2C6.5 2 2 6.5 2 12c0 3.5 1.8 6.6 4.6 8.4-.2-1.3-.2-2.7.1-4.1.7-3.4 3.1-6.1 6.3-7.3 1.3-.5 2.7-.7 4.1-.7-1.4 1.4-2.5 3-3.2 4.8-.8 2-1 4.2-.6 6.3.9.4 1.9.6 2.9.6 5.5 0 10-4.5 10-10C26 6.5 17.5 2 12 2z" />
             </svg>
           </div>
           <div>
-            <h2 className="text-lg font-bold text-[#F3F4F6] tracking-tight">
+            <h2 className="text-lg font-bold text-[#0f172a] tracking-tight">
               Welcome back, Dan!
             </h2>
-            <p className="text-xs text-[#9CA3AF]">
+            <p className="text-xs text-[#475569]">
               Here's what's happening with your fields today.
             </p>
           </div>
@@ -166,70 +167,100 @@ export const OverviewPage: React.FC = () => {
 
         {/* Date Filter Button */}
         <div className="flex items-center gap-2">
-          <button className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#141C1F] border border-[#222E34] hover:border-[#2D3C43] text-xs font-medium text-[#F3F4F6] transition-colors">
-            <Calendar className="w-3.5 h-3.5 text-[#9CA3AF]" />
+          <button className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] hover:border-[#cbd5e1] text-xs font-medium text-[#0f172a] transition-colors">
+            <Calendar className="w-3.5 h-3.5 text-[#475569]" />
             <span>Last 7 Days</span>
-            <ChevronDown className="w-3 h-3 text-[#6B7280]" />
+            <ChevronDown className="w-3 h-3 text-[#64748b]" />
           </button>
         </div>
+      </div>
+
+      {/* 1b. Quick Actions — hardware launchpads */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[
+          { title: 'Image Analysis', hint: 'Pinpoint foliage scan', path: '/detection', icon: ImageIcon },
+          { title: 'Live Detection', hint: 'Camera uplink HUD', path: '/live', icon: Camera },
+          { title: 'Drone Monitoring', hint: 'UAV video telemetry', path: '/video', icon: Send },
+          { title: 'Field Intelligence', hint: 'Survey sessions', path: '/batch', icon: Layers },
+        ].map((qa) => {
+          const Icon = qa.icon;
+          return (
+            <button
+              key={qa.title}
+              onClick={() => navigate(qa.path)}
+              className="group relative flex items-center gap-3 p-3.5 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:border-emerald-500/30 hover:shadow-md transition-all duration-200 text-left"
+            >
+              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200/70 text-emerald-700 flex items-center justify-center shrink-0 group-hover:from-emerald-600 group-hover:to-teal-600 group-hover:text-white group-hover:border-emerald-600 transition-colors duration-200">
+                <Icon className="w-4 h-4" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="block text-[12px] font-semibold text-slate-900 tracking-tight truncate">
+                  {qa.title}
+                </span>
+                <span className="block text-[10px] text-slate-400 truncate">{qa.hint}</span>
+              </div>
+              <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-600 group-hover:translate-x-1 transition-all duration-200 shrink-0" />
+            </button>
+          );
+        })}
       </div>
 
       {/* 2. Top 5 Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
         {/* Card 1: Total Images Processed */}
-        <div className="p-4 rounded-xl bg-[#12181B] border border-[#1E272B] hover:border-[#2A373E] transition-colors flex flex-col justify-between">
+        <div className="group p-4 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:border-emerald-500/30 hover:shadow-md transition-all duration-200 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5 mb-2">
-              <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-600/25 flex items-center justify-center ring-1 ring-white/40">
                 <ImageIcon className="w-3.5 h-3.5" />
               </div>
-              <span className="text-xs text-[#9CA3AF] font-medium">Total Images Processed</span>
+              <span className="text-xs text-[#475569] font-medium">Total Images Processed</span>
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-[#F3F4F6] tracking-tight">125.4K</span>
-              <span className="text-[11px] font-semibold text-emerald-400 flex items-center">
+              <span className="text-[22px] leading-none font-bold text-slate-900 tracking-tight font-mono tabular-nums">125.4K</span>
+              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-md px-1.5 py-0.5 flex items-center gap-0.5">
                 ↑ 12.5%
               </span>
             </div>
           </div>
           <div className="pt-2 flex justify-end">
-            <Sparkline points="M 0 18 Q 20 22 40 10 T 80 4" color="#10B981" />
+            <Sparkline points="M 0 18 Q 20 22 40 10 T 80 4" color="#059669" />
           </div>
         </div>
 
         {/* Card 2: Weeds Detected */}
-        <div className="p-4 rounded-xl bg-[#12181B] border border-[#1E272B] hover:border-[#2A373E] transition-colors flex flex-col justify-between">
+        <div className="group p-4 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:border-emerald-500/30 hover:shadow-md transition-all duration-200 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5 mb-2">
-              <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-600/25 flex items-center justify-center ring-1 ring-white/40">
                 <Sprout className="w-3.5 h-3.5" />
               </div>
-              <span className="text-xs text-[#9CA3AF] font-medium">Weeds Detected</span>
+              <span className="text-xs text-[#475569] font-medium">Weeds Detected</span>
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-[#F3F4F6] tracking-tight">18.7K</span>
-              <span className="text-[11px] font-semibold text-emerald-400 flex items-center">
+              <span className="text-[22px] leading-none font-bold text-slate-900 tracking-tight font-mono tabular-nums">18.7K</span>
+              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-md px-1.5 py-0.5 flex items-center gap-0.5">
                 ↑ 8.3%
               </span>
             </div>
           </div>
           <div className="pt-2 flex justify-end">
-            <Sparkline points="M 0 16 Q 20 18 40 14 T 80 6" color="#10B981" />
+            <Sparkline points="M 0 16 Q 20 18 40 14 T 80 6" color="#059669" />
           </div>
         </div>
 
         {/* Card 3: Detection Accuracy */}
-        <div className="p-4 rounded-xl bg-[#12181B] border border-[#1E272B] hover:border-[#2A373E] transition-colors flex flex-col justify-between">
+        <div className="group p-4 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:border-emerald-500/30 hover:shadow-md transition-all duration-200 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5 mb-2">
-              <div className="w-7 h-7 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-cyan-500 to-sky-600 text-white shadow-sm shadow-cyan-600/25 flex items-center justify-center ring-1 ring-white/40">
                 <Crosshair className="w-3.5 h-3.5" />
               </div>
-              <span className="text-xs text-[#9CA3AF] font-medium">Detection Accuracy</span>
+              <span className="text-xs text-[#475569] font-medium">Detection Accuracy</span>
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-[#F3F4F6] tracking-tight">96.8%</span>
-              <span className="text-[11px] font-semibold text-cyan-400 flex items-center">
+              <span className="text-[22px] leading-none font-bold text-slate-900 tracking-tight font-mono tabular-nums">96.8%</span>
+              <span className="text-[10px] font-semibold text-cyan-700 bg-cyan-50 border border-cyan-100 rounded-md px-1.5 py-0.5 flex items-center gap-0.5">
                 ↑ 0.2%
               </span>
             </div>
@@ -240,18 +271,18 @@ export const OverviewPage: React.FC = () => {
         </div>
 
         {/* Card 4: Active Models */}
-        <div className="p-4 rounded-xl bg-[#12181B] border border-[#1E272B] hover:border-[#2A373E] transition-colors flex flex-col justify-between">
+        <div className="group p-4 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:border-emerald-500/30 hover:shadow-md transition-all duration-200 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5 mb-2">
-              <div className="w-7 h-7 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-purple-500 to-violet-600 text-white shadow-sm shadow-purple-600/25 flex items-center justify-center ring-1 ring-white/40">
                 <Box className="w-3.5 h-3.5" />
               </div>
-              <span className="text-xs text-[#9CA3AF] font-medium">Active Models</span>
+              <span className="text-xs text-[#475569] font-medium">Active Models</span>
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-[#F3F4F6] tracking-tight">3</span>
-              <span className="text-[11px] font-semibold text-emerald-400 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span className="text-[22px] leading-none font-bold text-slate-900 tracking-tight font-mono tabular-nums">3</span>
+              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-md px-1.5 py-0.5 flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 Stable
               </span>
             </div>
@@ -262,17 +293,17 @@ export const OverviewPage: React.FC = () => {
         </div>
 
         {/* Card 5: Processing Speed */}
-        <div className="p-4 rounded-xl bg-[#12181B] border border-[#1E272B] hover:border-[#2A373E] transition-colors flex flex-col justify-between">
+        <div className="group p-4 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:border-emerald-500/30 hover:shadow-md transition-all duration-200 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5 mb-2">
-              <div className="w-7 h-7 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm shadow-amber-600/25 flex items-center justify-center ring-1 ring-white/40">
                 <Zap className="w-3.5 h-3.5" />
               </div>
-              <span className="text-xs text-[#9CA3AF] font-medium">Processing Speed</span>
+              <span className="text-xs text-[#475569] font-medium">Processing Speed</span>
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-[#F3F4F6] tracking-tight">42 FPS</span>
-              <span className="text-[11px] font-semibold text-emerald-400 flex items-center">
+              <span className="text-[22px] leading-none font-bold text-slate-900 tracking-tight font-mono tabular-nums">42 FPS</span>
+              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-md px-1.5 py-0.5 flex items-center gap-0.5">
                 ↑ 6.1%
               </span>
             </div>
@@ -286,27 +317,27 @@ export const OverviewPage: React.FC = () => {
       {/* 3. Middle Row: Live Feed | Field Intelligence Heatmap | Recent Detections */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Live Detection Feed (5 Cols) */}
-        <div className="lg:col-span-5 rounded-xl bg-[#12181B] border border-[#1E272B] p-4 flex flex-col justify-between overflow-hidden">
+        <div className="lg:col-span-5 rounded-xl bg-[#ffffff] border border-[#e2e8f0] p-4 flex flex-col justify-between overflow-hidden">
           {/* Header */}
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <Radio className="w-4 h-4 text-emerald-400" />
-              <span className="text-xs font-bold text-[#F3F4F6]">Live Detection Feed</span>
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950/80 text-emerald-400 border border-emerald-800/60 tracking-wider">
+              <Radio className="w-4 h-4 text-emerald-600" />
+              <span className="text-xs font-bold text-[#0f172a]">Live Detection Feed</span>
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-600 text-white border border-emerald-500 tracking-wider shadow-sm">
                 LIVE
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-black/50 border border-red-900/50 text-[10px] text-red-400 font-mono">
+              <span className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-950/70 border border-red-500/40 text-[10px] text-red-300 font-mono">
                 <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
                 REC {String(Math.floor(recSeconds / 60)).padStart(2, '0')}:{String(recSeconds % 60).padStart(2, '0')}
               </span>
-              <button className="text-[#6B7280] hover:text-[#F3F4F6] text-xs">✕</button>
+              <button className="text-[#64748b] hover:text-[#0f172a] text-xs">✕</button>
             </div>
           </div>
 
           {/* Aerial Field View with Video Player and Bounding Boxes */}
-          <div className="relative rounded-lg overflow-hidden border border-[#222E34] aspect-[16/10] bg-black">
+          <div className="relative rounded-lg overflow-hidden border border-[#e2e8f0] aspect-[16/10] bg-black">
             {/* Real Drone Video Playing */}
             <video
               src="/drone_feed.mp4"
@@ -344,30 +375,30 @@ export const OverviewPage: React.FC = () => {
             </div>
 
             {/* Bottom Overlay Label */}
-            <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[11px] text-[#F3F4F6] bg-black/60 backdrop-blur-md px-2.5 py-1 rounded z-10">
+            <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[11px] text-white bg-slate-950/70 backdrop-blur-md px-2.5 py-1 rounded z-10 border border-white/10">
               <span className="flex items-center gap-1.5 font-medium">
-                <Camera className="w-3.5 h-3.5 text-emerald-400" />
+                <Camera className="w-3.5 h-3.5 text-emerald-600" />
                 Drone Camera — Field A1
               </span>
-              <Maximize2 className="w-3.5 h-3.5 text-[#9CA3AF] cursor-pointer" />
+              <Maximize2 className="w-3.5 h-3.5 text-[#475569] cursor-pointer" />
             </div>
           </div>
         </div>
 
         {/* Field Intelligence Map with Heatmap (4 Cols) */}
-        <div className="lg:col-span-4 rounded-xl bg-[#12181B] border border-[#1E272B] p-4 flex flex-col justify-between overflow-hidden">
+        <div className="lg:col-span-4 rounded-xl bg-[#ffffff] border border-[#e2e8f0] p-4 flex flex-col justify-between overflow-hidden">
           {/* Header */}
           <div className="flex items-center justify-between mb-3">
             <div>
-              <span className="text-xs font-bold text-[#F3F4F6] flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="text-xs font-bold text-[#0f172a] flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-emerald-600" />
                 Field Intelligence
               </span>
-              <span className="text-[10px] text-[#6B7280] block">Paddy Field — A1</span>
+              <span className="text-[10px] text-[#64748b] block">Paddy Field — A1</span>
             </div>
             <button
               onClick={() => navigate('/batch')}
-              className="text-xs text-[#9CA3AF] hover:text-[#F3F4F6] flex items-center gap-1 transition-colors"
+              className="text-xs text-[#475569] hover:text-[#0f172a] flex items-center gap-1 transition-colors"
             >
               <span>View Map</span>
               <ArrowUpRight className="w-3 h-3" />
@@ -375,7 +406,7 @@ export const OverviewPage: React.FC = () => {
           </div>
 
           {/* Map Surface with Heatmap Overlay */}
-          <div className="relative rounded-lg overflow-hidden border border-[#222E34] aspect-[16/10] bg-[#1a2e20]">
+          <div className="relative rounded-lg overflow-hidden border border-[#e2e8f0] aspect-[16/10] bg-[#1a2e20]">
             <img
               src="/real_assets/sat_map_full.jpg"
               alt="Field Intelligence Satellite Map"
@@ -385,12 +416,12 @@ export const OverviewPage: React.FC = () => {
         </div>
 
         {/* Recent Detections List (3 Cols) */}
-        <div className="lg:col-span-3 rounded-xl bg-[#12181B] border border-[#1E272B] p-4 flex flex-col justify-between">
+        <div className="lg:col-span-3 rounded-xl bg-[#ffffff] border border-[#e2e8f0] p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-[#F3F4F6]">Recent Detections</span>
+            <span className="text-xs font-bold text-[#0f172a]">Recent Detections</span>
             <button
               onClick={() => navigate('/history')}
-              className="text-xs text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-0.5"
+              className="text-xs text-emerald-600 hover:text-emerald-700 font-semibold flex items-center gap-0.5"
             >
               <span>View All</span>
               <ArrowUpRight className="w-3 h-3" />
@@ -400,9 +431,9 @@ export const OverviewPage: React.FC = () => {
           {/* Detections List with Real Thumbnails */}
           <div className="space-y-2 overflow-y-auto max-h-[260px] pr-1">
             {/* Item 1 */}
-            <div className="p-2 rounded-lg bg-[#151D21] border border-[#202B30] flex items-center justify-between hover:bg-[#182328] transition-colors">
+            <div className="p-2 rounded-lg bg-[#ffffff] border border-[#eef2f7] flex items-center justify-between hover:bg-[#e2e8f0] transition-colors">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg overflow-hidden border border-[#2D3C43] shrink-0">
+                <div className="w-9 h-9 rounded-lg overflow-hidden border border-[#cbd5e1] shrink-0">
                   <img
                     src="/real_assets/thumb_parthenium_1.jpg"
                     alt="Parthenium Weed"
@@ -410,19 +441,19 @@ export const OverviewPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <span className="text-xs font-semibold text-[#F3F4F6] block">
+                  <span className="text-xs font-semibold text-[#0f172a] block">
                     Parthenium Weed
                   </span>
-                  <span className="text-[10px] text-[#6B7280]">2m ago</span>
+                  <span className="text-[10px] text-[#64748b]">2m ago</span>
                 </div>
               </div>
-              <span className="text-xs font-bold font-mono text-emerald-400">97.2%</span>
+              <span className="text-xs font-bold font-mono text-emerald-600">97.2%</span>
             </div>
 
             {/* Item 2 */}
-            <div className="p-2 rounded-lg bg-[#151D21] border border-[#202B30] flex items-center justify-between hover:bg-[#182328] transition-colors">
+            <div className="p-2 rounded-lg bg-[#ffffff] border border-[#eef2f7] flex items-center justify-between hover:bg-[#e2e8f0] transition-colors">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg overflow-hidden border border-[#2D3C43] shrink-0">
+                <div className="w-9 h-9 rounded-lg overflow-hidden border border-[#cbd5e1] shrink-0">
                   <img
                     src="/real_assets/thumb_rice_1.jpg"
                     alt="Rice Plant"
@@ -430,17 +461,17 @@ export const OverviewPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <span className="text-xs font-semibold text-[#F3F4F6] block">Rice Plant</span>
-                  <span className="text-[10px] text-[#6B7280]">3m ago</span>
+                  <span className="text-xs font-semibold text-[#0f172a] block">Rice Plant</span>
+                  <span className="text-[10px] text-[#64748b]">3m ago</span>
                 </div>
               </div>
-              <span className="text-xs font-bold font-mono text-emerald-400">99.1%</span>
+              <span className="text-xs font-bold font-mono text-emerald-600">99.1%</span>
             </div>
 
             {/* Item 3 */}
-            <div className="p-2 rounded-lg bg-[#151D21] border border-[#202B30] flex items-center justify-between hover:bg-[#182328] transition-colors">
+            <div className="p-2 rounded-lg bg-[#ffffff] border border-[#eef2f7] flex items-center justify-between hover:bg-[#e2e8f0] transition-colors">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg overflow-hidden border border-[#2D3C43] shrink-0">
+                <div className="w-9 h-9 rounded-lg overflow-hidden border border-[#cbd5e1] shrink-0">
                   <img
                     src="/real_assets/thumb_sedge.jpg"
                     alt="Sedge Weed"
@@ -448,17 +479,17 @@ export const OverviewPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <span className="text-xs font-semibold text-[#F3F4F6] block">Sedge Weed</span>
-                  <span className="text-[10px] text-[#6B7280]">5m ago</span>
+                  <span className="text-xs font-semibold text-[#0f172a] block">Sedge Weed</span>
+                  <span className="text-[10px] text-[#64748b]">5m ago</span>
                 </div>
               </div>
-              <span className="text-xs font-bold font-mono text-amber-400">94.8%</span>
+              <span className="text-xs font-bold font-mono text-amber-600">94.8%</span>
             </div>
 
             {/* Item 4 */}
-            <div className="p-2 rounded-lg bg-[#151D21] border border-[#202B30] flex items-center justify-between hover:bg-[#182328] transition-colors">
+            <div className="p-2 rounded-lg bg-[#ffffff] border border-[#eef2f7] flex items-center justify-between hover:bg-[#e2e8f0] transition-colors">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg overflow-hidden border border-[#2D3C43] shrink-0">
+                <div className="w-9 h-9 rounded-lg overflow-hidden border border-[#cbd5e1] shrink-0">
                   <img
                     src="/real_assets/thumb_parthenium_2.jpg"
                     alt="Parthenium Weed"
@@ -466,29 +497,29 @@ export const OverviewPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <span className="text-xs font-semibold text-[#F3F4F6] block">
+                  <span className="text-xs font-semibold text-[#0f172a] block">
                     Parthenium Weed
                   </span>
-                  <span className="text-[10px] text-[#6B7280]">7m ago</span>
+                  <span className="text-[10px] text-[#64748b]">7m ago</span>
                 </div>
               </div>
-              <span className="text-xs font-bold font-mono text-emerald-400">96.1%</span>
+              <span className="text-xs font-bold font-mono text-emerald-600">96.1%</span>
             </div>
 
             {/* Item 5 */}
-            <div className="p-2 rounded-lg bg-[#151D21] border border-[#202B30] flex items-center justify-between hover:bg-[#182328] transition-colors">
+            <div className="p-2 rounded-lg bg-[#ffffff] border border-[#eef2f7] flex items-center justify-between hover:bg-[#e2e8f0] transition-colors">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg bg-emerald-950/60 border border-emerald-800/40 overflow-hidden flex items-center justify-center shrink-0">
-                  <svg className="w-5 h-5 text-emerald-300" viewBox="0 0 24 24" fill="currentColor">
+                <div className="w-9 h-9 rounded-lg bg-emerald-50 border border-emerald-200 overflow-hidden flex items-center justify-center shrink-0">
+                  <svg className="w-5 h-5 text-emerald-700" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 2C6.5 2 2 6.5 2 12c0 3.5 1.8 6.6 4.6 8.4-.2-1.3-.2-2.7.1-4.1.7-3.4 3.1-6.1 6.3-7.3 1.3-.5 2.7-.7 4.1-.7-1.4 1.4-2.5 3-3.2 4.8-.8 2-1 4.2-.6 6.3.9.4 1.9.6 2.9.6 5.5 0 10-4.5 10-10C26 6.5 17.5 2 12 2z" />
                   </svg>
                 </div>
                 <div>
-                  <span className="text-xs font-semibold text-[#F3F4F6] block">Rice Plant</span>
-                  <span className="text-[10px] text-[#6B7280]">9m ago</span>
+                  <span className="text-xs font-semibold text-[#0f172a] block">Rice Plant</span>
+                  <span className="text-[10px] text-[#64748b]">9m ago</span>
                 </div>
               </div>
-              <span className="text-xs font-bold font-mono text-emerald-400">98.7%</span>
+              <span className="text-xs font-bold font-mono text-emerald-600">98.7%</span>
             </div>
           </div>
         </div>
@@ -497,35 +528,35 @@ export const OverviewPage: React.FC = () => {
       {/* 4. Bottom Row: Analytics Overview | Model Performance | Dataset Overview */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Analytics Overview Spline Chart (5 Cols) */}
-        <div className="lg:col-span-5 rounded-xl bg-[#12181B] border border-[#1E272B] p-4 flex flex-col justify-between">
+        <div className="lg:col-span-5 rounded-xl bg-[#ffffff] border border-[#e2e8f0] p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-[#F3F4F6]">Analytics Overview</span>
+              <span className="text-xs font-bold text-[#0f172a]">Analytics Overview</span>
             </div>
 
             <div className="flex items-center gap-3">
               {/* Legend */}
               <div className="flex items-center gap-3 text-[11px]">
-                <span className="flex items-center gap-1.5 text-[#E5E7EB]">
+                <span className="flex items-center gap-1.5 text-[#334155]">
                   <span className="w-2 h-2 rounded-full bg-red-500" />
                   Weeds
                 </span>
-                <span className="flex items-center gap-1.5 text-[#E5E7EB]">
+                <span className="flex items-center gap-1.5 text-[#334155]">
                   <span className="w-2 h-2 rounded-full bg-emerald-400" />
                   Healthy Crop
                 </span>
               </div>
 
               {/* Timeframe Switcher: 1D | 7D | 30D */}
-              <div className="flex rounded-lg bg-[#162025] p-0.5 border border-[#24333B] text-[10px] font-semibold">
+              <div className="flex rounded-lg bg-[#f1f5f9] p-0.5 border border-[#e2e8f0] text-[10px] font-semibold">
                 {(['1D', '7D', '30D'] as const).map((r) => (
                   <button
                     key={r}
                     onClick={() => setAnalyticsRange(r)}
                     className={`px-2 py-0.5 rounded transition-colors ${
                       analyticsRange === r
-                        ? 'bg-[#202E36] text-[#F3F4F6]'
-                        : 'text-[#6B7280] hover:text-[#9CA3AF]'
+                        ? 'bg-[#d1fae5] text-[#0f172a]'
+                        : 'text-[#64748b] hover:text-[#475569]'
                     }`}
                   >
                     {r}
@@ -541,17 +572,17 @@ export const OverviewPage: React.FC = () => {
               <AreaChart data={weeklyData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
                 <defs>
                   <linearGradient id="cropGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10B981" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#10B981" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#059669" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#059669" stopOpacity={0.0} />
                   </linearGradient>
                   <linearGradient id="weedGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#EF4444" stopOpacity={0.25} />
                     <stop offset="95%" stopColor="#EF4444" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
-                <XAxis dataKey="day" stroke="#4B5563" fontSize={10} tickLine={false} />
+                <XAxis dataKey="day" stroke="#94a3b8" fontSize={10} tickLine={false} />
                 <YAxis
-                  stroke="#4B5563"
+                  stroke="#94a3b8"
                   fontSize={10}
                   tickLine={false}
                   domain={[0, 50]}
@@ -560,8 +591,8 @@ export const OverviewPage: React.FC = () => {
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#141C1F',
-                    border: '1px solid #2D3C43',
+                    backgroundColor: '#f8fafc',
+                    border: '1px solid #cbd5e1',
                     borderRadius: '0.5rem',
                     fontSize: '11px',
                   }}
@@ -569,11 +600,11 @@ export const OverviewPage: React.FC = () => {
                 <Area
                   type="monotone"
                   dataKey="crop"
-                  stroke="#10B981"
+                  stroke="#059669"
                   strokeWidth={2}
                   fillOpacity={1}
                   fill="url(#cropGrad)"
-                  dot={{ r: 3, fill: '#10B981' }}
+                  dot={{ r: 3, fill: '#059669' }}
                 />
                 <Area
                   type="monotone"
@@ -590,12 +621,12 @@ export const OverviewPage: React.FC = () => {
         </div>
 
         {/* Model Performance (4 Cols) */}
-        <div className="lg:col-span-4 rounded-xl bg-[#12181B] border border-[#1E272B] p-4 flex flex-col justify-between">
+        <div className="lg:col-span-4 rounded-xl bg-[#ffffff] border border-[#e2e8f0] p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-[#F3F4F6]">Model Performance</span>
+            <span className="text-xs font-bold text-[#0f172a]">Model Performance</span>
             <button
               onClick={() => navigate('/model')}
-              className="text-xs text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-0.5"
+              className="text-xs text-emerald-600 hover:text-emerald-700 font-semibold flex items-center gap-0.5"
             >
               <span>View Details</span>
               <ArrowUpRight className="w-3 h-3" />
@@ -610,7 +641,7 @@ export const OverviewPage: React.FC = () => {
                   cx="50"
                   cy="50"
                   r="40"
-                  stroke="#1C272C"
+                  stroke="#e2e8f0"
                   strokeWidth="8"
                   fill="transparent"
                 />
@@ -618,7 +649,7 @@ export const OverviewPage: React.FC = () => {
                   cx="50"
                   cy="50"
                   r="40"
-                  stroke="#10B981"
+                  stroke="#059669"
                   strokeWidth="8"
                   strokeDasharray="251.2"
                   strokeDashoffset="8"
@@ -627,48 +658,48 @@ export const OverviewPage: React.FC = () => {
                 />
               </svg>
               <div className="absolute flex flex-col items-center">
-                <span className="text-sm font-bold text-[#F3F4F6]">96.8%</span>
-                <span className="text-[9px] text-[#6B7280]">mAP@50</span>
+                <span className="text-sm font-bold text-[#0f172a]">96.8%</span>
+                <span className="text-[9px] text-[#64748b]">mAP@50</span>
               </div>
             </div>
 
             {/* Metrics List */}
             <div className="flex-1 space-y-1 text-xs">
-              <div className="flex justify-between py-0.5 border-b border-[#1A252A]">
-                <span className="text-[#9CA3AF]">Precision</span>
-                <span className="font-semibold text-[#F3F4F6] font-mono">97.1%</span>
+              <div className="flex justify-between py-0.5 border-b border-[#e2e8f0]">
+                <span className="text-[#475569]">Precision</span>
+                <span className="font-semibold text-[#0f172a] font-mono">97.1%</span>
               </div>
-              <div className="flex justify-between py-0.5 border-b border-[#1A252A]">
-                <span className="text-[#9CA3AF]">Recall</span>
-                <span className="font-semibold text-[#F3F4F6] font-mono">96.5%</span>
+              <div className="flex justify-between py-0.5 border-b border-[#e2e8f0]">
+                <span className="text-[#475569]">Recall</span>
+                <span className="font-semibold text-[#0f172a] font-mono">96.5%</span>
               </div>
-              <div className="flex justify-between py-0.5 border-b border-[#1A252A]">
-                <span className="text-[#9CA3AF]">mAP@50-95</span>
-                <span className="font-semibold text-[#F3F4F6] font-mono">93.7%</span>
+              <div className="flex justify-between py-0.5 border-b border-[#e2e8f0]">
+                <span className="text-[#475569]">mAP@50-95</span>
+                <span className="font-semibold text-[#0f172a] font-mono">93.7%</span>
               </div>
               <div className="flex justify-between py-0.5">
-                <span className="text-[#9CA3AF]">Inference Time</span>
-                <span className="font-semibold text-emerald-400 font-mono">24ms</span>
+                <span className="text-[#475569]">Inference Time</span>
+                <span className="font-semibold text-emerald-600 font-mono">24ms</span>
               </div>
             </div>
           </div>
 
           {/* Mini Sparkline */}
           <div className="flex justify-end pt-2">
-            <Sparkline points="M 0 18 Q 20 20 40 12 T 80 4" color="#10B981" />
+            <Sparkline points="M 0 18 Q 20 20 40 12 T 80 4" color="#059669" />
           </div>
         </div>
 
         {/* Dataset Overview (3 Cols) */}
-        <div className="lg:col-span-3 rounded-xl bg-[#12181B] border border-[#1E272B] p-4 flex flex-col justify-between">
+        <div className="lg:col-span-3 rounded-xl bg-[#ffffff] border border-[#e2e8f0] p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-[#F3F4F6] flex items-center gap-1.5">
-              <Database className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="text-xs font-bold text-[#0f172a] flex items-center gap-1.5">
+              <Database className="w-3.5 h-3.5 text-emerald-600" />
               Dataset Overview
             </span>
             <button
               onClick={() => navigate('/batch')}
-              className="text-xs text-[#9CA3AF] hover:text-[#F3F4F6] flex items-center gap-0.5"
+              className="text-xs text-[#475569] hover:text-[#0f172a] flex items-center gap-0.5"
             >
               <span>View Datasets</span>
               <ArrowUpRight className="w-3 h-3" />
@@ -678,7 +709,7 @@ export const OverviewPage: React.FC = () => {
           <div className="my-auto space-y-3">
             <div className="flex items-center gap-3">
               {/* Healthy Green Rice Crop Thumbnail */}
-              <div className="w-14 h-14 rounded-lg bg-emerald-950/80 border border-emerald-800/60 overflow-hidden flex items-center justify-center shrink-0">
+              <div className="w-14 h-14 rounded-lg bg-emerald-100 border border-emerald-200 overflow-hidden flex items-center justify-center shrink-0">
                 <img
                   src="/real_assets/dataset_cover.jpg"
                   alt="Rice weed dataset"
@@ -688,26 +719,26 @@ export const OverviewPage: React.FC = () => {
 
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between mb-0.5">
-                  <span className="text-xs font-bold text-[#F3F4F6] truncate">
-                    Rice-weed-v3
+                  <span className="text-xs font-bold text-[#0f172a] truncate">
+                    RiceGuard-50K-Mega
                   </span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] bg-emerald-950/60 text-emerald-400 border border-emerald-800/60 font-semibold">
+                  <span className="px-1.5 py-0.2 rounded text-[10px] bg-emerald-50 text-emerald-600 border border-emerald-200 font-semibold">
                     Active
                   </span>
                 </div>
-                <span className="text-[11px] text-[#9CA3AF] block font-mono">
-                  2.4K Images
+                <span className="text-[11px] text-[#475569] block font-mono">
+                  50.0K Images — 100% Complete
                 </span>
               </div>
             </div>
 
             {/* Progress Bar */}
             <div className="space-y-1">
-              <div className="flex justify-end text-[10px] text-[#9CA3AF] font-mono">
-                <span>92% Complete</span>
+              <div className="flex justify-end text-[10px] text-emerald-600 font-mono">
+                <span>100% Complete</span>
               </div>
-              <div className="w-full bg-[#182328] rounded-full h-2 overflow-hidden">
-                <div className="bg-emerald-500 h-full rounded-full" style={{ width: '92%' }} />
+              <div className="w-full bg-[#e2e8f0] rounded-full h-2 overflow-hidden">
+                <div className="bg-emerald-500 h-full rounded-full" style={{ width: '100%' }} />
               </div>
             </div>
           </div>

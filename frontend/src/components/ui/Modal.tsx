@@ -46,7 +46,7 @@ export const Modal: React.FC<ModalProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm"
             onClick={onClose}
           />
 
@@ -56,17 +56,17 @@ export const Modal: React.FC<ModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
-            className={`relative w-full ${maxWidthStyles[maxWidth]} bg-[#12181B] border border-[#263238] rounded-xl shadow-2xl z-10 overflow-hidden`}
+            className={`relative w-full ${maxWidthStyles[maxWidth]} bg-white border border-slate-200 rounded-xl shadow-[0_24px_60px_-24px_rgba(15,23,42,0.35)] z-10 overflow-hidden`}
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-5 border-b border-[#1E272B]">
+            <div className="flex items-center justify-between p-5 border-b border-slate-200/70">
               <div>
-                <h3 className="text-base font-semibold text-[#F3F4F6]">{title}</h3>
-                {description && <p className="text-xs text-[#9CA3AF] mt-0.5">{description}</p>}
+                <h3 className="text-base font-semibold text-slate-900 tracking-tight">{title}</h3>
+                {description && <p className="text-xs text-slate-500 mt-0.5">{description}</p>}
               </div>
               <button
                 onClick={onClose}
-                className="p-1 rounded-lg text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#1A2328] transition-colors"
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
