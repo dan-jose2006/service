@@ -33,7 +33,7 @@ if errorlevel 1 (
 ) else (
     echo No new file changes to commit.
 )
-git push
+git -c http.sslBackend=openssl push
 
 echo ============================================================
 echo   Deployment Complete!
