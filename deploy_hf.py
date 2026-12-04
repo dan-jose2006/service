@@ -4,6 +4,9 @@ import sys
 from pathlib import Path
 from typing import Dict
 
+# Disable Rust Xet upload middleware if network/proxy blocks xet-write-token
+os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+
 from huggingface_hub import HfApi
 
 ROOT_DIR = Path(__file__).resolve().parent
