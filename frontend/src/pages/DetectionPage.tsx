@@ -1,20 +1,11 @@
 import React, { useState, useRef } from 'react';
-import { useDetection } from '../context/DetectionContext';
 import {
   Upload,
   Sparkles,
   Download,
   RotateCcw,
   Sliders,
-  CheckCircle2,
   AlertTriangle,
-  Layers,
-  Clock,
-  Eye,
-  FileImage,
-  Info,
-  Maximize2,
-  ZoomIn,
   Target,
   Palette,
 } from 'lucide-react';
@@ -92,9 +83,7 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
     setErrorMsg(null);
     try {
       if (fileType === 'video') {
-        // Video: forward to video analysis endpoint and show keyframe result
         const res = await api.analyzeVideo(selectedFile, 12);
-        // Map video result into an Analysis-compatible shape for display
         const mapped: Analysis = {
           id: res.analysis_id,
           filename: res.filename,
@@ -148,7 +137,6 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  // Load the exact reference field row image
   const loadReferenceFieldImage = async () => {
     try {
       const res = await fetch('/sample_field.jpg');
@@ -159,12 +147,10 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
       setAnalysisResult(null);
       setErrorMsg(null);
     } catch (e) {
-      // Fallback generator
       loadSamplePaddyImage();
     }
   };
 
-  // Fallback synthetic paddy generator
   const loadSamplePaddyImage = () => {
     const canvas = document.createElement('canvas');
     canvas.width = 800;
@@ -212,26 +198,23 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
   };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
+    <div className="max-w-7xl mx-auto space-y-6 pb-8">
       {/* Top Banner Notice */}
-      <div className="relative overflow-hidden p-4 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <span className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-emerald-500 to-teal-600" />
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-600/30 flex items-center justify-center shrink-0">
+      <div className="liquid-glass-panel p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-[14px] bg-indigo-500/12 border border-white/80 text-[#5B4DF5] flex items-center justify-center shrink-0 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.9)]">
             <Target className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-[11.5px] font-bold text-slate-900 tracking-tight flex items-center gap-2 flex-wrap">
-              PINPOINTED WEED & CROP DETECTION WORKSPACE
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-medium">
-                Precision Foliage Segmentation
-              </span>
+            <h4 className="text-[13.5px] font-semibold text-[#1d1d1f] tracking-[-0.025em] flex items-center gap-2 flex-wrap">
+              Pinpointed Weed &amp; Crop Detection Workspace
+              <Badge variant="blue" size="sm">Precision Foliage Segmentation</Badge>
             </h4>
-            <p className="text-[11px] text-[#475569] leading-relaxed">
+            <p className="text-xs text-[#1d1d1f]/60 leading-relaxed mt-0.5">
               Detects plant clusters with pinpointed bounding boxes. Weeds are labeled with action pills (e.g.{' '}
-              <span className="text-[#4f46e5] font-semibold">waterhemp · spray</span> or{' '}
-              <span className="text-red-600 font-semibold">severe weed · spray</span>), and crops are tagged with lavender{' '}
-              <span className="text-[#6d28d9] font-semibold">crop</span> indicators.
+              <span className="text-[#5B4DF5] font-medium">waterhemp · spray</span> or{' '}
+              <span className="text-[#FF3B30] font-medium">severe weed · spray</span>), and crops are tagged with lavender{' '}
+              <span className="text-purple-700 font-medium">crop</span> indicators.
             </p>
           </div>
         </div>
@@ -240,23 +223,22 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
             size="sm"
             variant="secondary"
             onClick={loadReferenceFieldImage}
-            icon={<Target className="w-3.5 h-3.5 text-[#4f46e5]" />}
-            className="border-indigo-200 hover:border-indigo-400 text-indigo-700 bg-indigo-50/50 hover:bg-indigo-50"
+            icon={<Target className="w-3.5 h-3.5 text-[#0066cc]" />}
           >
             Load Field Row (Pinpoint Preset)
           </Button>
         </div>
       </div>
 
-      {/* 12-Class Botanical Taxonomy & Selective Herbicide Guide (Weed Classification View) */}
+      {/* 12-Class Botanical Taxonomy & Selective Herbicide Guide */}
       {mode === 'classification' && (
         <Card>
           <CardHeader>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <CardTitle className="flex items-center gap-2 text-sm">
-                  <Sparkles className="w-4 h-4 text-emerald-600" />
-                  12-Class Botanical Taxonomy & Selective Herbicide Guide (data.yaml)
+                <CardTitle className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#0066cc]" />
+                  12-Class Botanical Taxonomy &amp; Selective Herbicide Guide
                 </CardTitle>
                 <CardDescription>
                   Class 0 (Oryza sativa crop) and Classes 1–11 botanical weed species with targeted treatment guidance
@@ -270,10 +252,10 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
               {TAXONOMY_HERBICIDE_GUIDE.map((item) => (
                 <div
                   key={item.id}
-                  className="p-3 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] space-y-1.5"
+                  className="p-3.5 rounded-2xl bg-white/60 hover:bg-white/85 backdrop-blur-md border border-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] transition-all space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-1.5">
-                    <span className="text-xs font-bold text-[#0f172a] truncate">
+                    <span className="text-xs font-semibold text-[#1d1d1f] truncate">
                       #{item.id} {item.common}
                     </span>
                     <Badge
@@ -283,10 +265,14 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
                       {item.severity}
                     </Badge>
                   </div>
-                  <p className="text-[10px] font-mono text-[#64748b] truncate">{item.raw}</p>
-                  <div className="flex items-center justify-between text-[10px] pt-1 border-t border-[#e2e8f0]">
-                    <span className="text-[#475569]">{item.type}</span>
-                    <span className="text-emerald-600 font-medium truncate ml-2">{item.herbicide}</span>
+                  <p className="text-[10.5px] font-mono text-[#1d1d1f]/60 truncate">{item.raw}</p>
+                  <div className="flex flex-col gap-1 text-[11px] pt-2 border-t border-white/60">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] uppercase tracking-wider text-[#1d1d1f]/50 font-semibold">
+                        {item.type}
+                      </span>
+                    </div>
+                    <span className="text-[#0066cc] font-medium truncate">{item.herbicide}</span>
                   </div>
                 </div>
               ))}
@@ -302,39 +288,39 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
           <Card className="overflow-hidden">
             <CardHeader>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5 flex-wrap">
                   <CardTitle>Pinpointed Image Workspace</CardTitle>
                   {analysisResult && (
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#5B4DF5]/20 text-[#4338ca] border border-[#5B4DF5]/40 font-mono">
+                      <span className="text-[11px] px-3 py-0.5 rounded-full bg-indigo-500/12 border border-indigo-400/25 text-indigo-700 font-mono tabular-nums font-medium">
                         {analysisResult.weed_detections} weeds
                       </span>
-                      <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#A78BFA]/20 text-[#6d28d9] border border-[#A78BFA]/40 font-mono">
+                      <span className="text-[11px] px-3 py-0.5 rounded-full bg-purple-500/12 border border-purple-400/25 text-purple-700 font-mono tabular-nums font-medium">
                         {analysisResult.total_detections - analysisResult.weed_detections} crops
                       </span>
                     </div>
                   )}
                 </div>
 
-                {/* View Mode Switcher */}
+                {/* Liquid Glass Segmented Control for View Mode */}
                 {analysisResult && (
-                  <div className="flex items-center rounded-lg bg-[#f8fafc] p-1 border border-[#e2e8f0] text-xs">
+                  <div className="flex items-center rounded-full bg-white/50 backdrop-blur-xl border border-white/80 p-1 text-xs shadow-[inset_0_1px_1px_rgba(255,255,255,0.85)]">
                     <button
                       onClick={() => setViewMode('annotated')}
-                      className={`px-3 py-1 rounded-md transition-colors ${
+                      className={`px-3.5 py-1 rounded-full transition-all ${
                         viewMode === 'annotated'
-                          ? 'bg-[#5B4DF5] text-white font-medium shadow-sm'
-                          : 'text-[#475569] hover:text-[#0f172a]'
+                          ? 'bg-white text-[#0066cc] font-semibold shadow-sm'
+                          : 'text-[#1d1d1f]/60 hover:text-[#1d1d1f]'
                       }`}
                     >
                       Annotated View
                     </button>
                     <button
                       onClick={() => setViewMode('original')}
-                      className={`px-3 py-1 rounded-md transition-colors ${
+                      className={`px-3.5 py-1 rounded-full transition-all ${
                         viewMode === 'original'
-                          ? 'bg-white text-slate-900 font-medium shadow-sm ring-1 ring-slate-200'
-                          : 'text-[#475569] hover:text-[#0f172a]'
+                          ? 'bg-white text-[#0066cc] font-semibold shadow-sm'
+                          : 'text-[#1d1d1f]/60 hover:text-[#1d1d1f]'
                       }`}
                     >
                       Original
@@ -344,68 +330,73 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
               </div>
             </CardHeader>
 
-            <CardContent className="p-4">
+            <CardContent>
               {/* Image View or Drop Zone */}
               {!previewUrl ? (
                 <div
                   onDrop={handleDrop}
                   onDragOver={handleDragOver}
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex flex-col items-center justify-center p-12 border-2 border-dashed border-[#cbd5e1] hover:border-[#5B4DF5]/60 rounded-xl bg-[#ffffff]/60 hover:bg-[#f1f5f9]/70 transition-all cursor-pointer group min-h-[380px]"
+                  className="flex flex-col items-center justify-center p-12 border-2 border-dashed border-white/85 hover:border-[#0071E3]/50 rounded-[22px] bg-white/40 hover:bg-white/60 backdrop-blur-xl transition-all cursor-pointer group min-h-[380px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.9)]"
                 >
-                  <div className="w-16 h-16 rounded-2xl bg-[#5B4DF5]/10 border border-[#5B4DF5]/30 flex items-center justify-center text-[#4f46e5] group-hover:scale-105 transition-transform mb-4 shadow-lg shadow-[#5B4DF5]/20">
+                  <div className="w-16 h-16 rounded-[20px] bg-[#0071E3]/10 border border-white/80 flex items-center justify-center text-[#0066cc] group-hover:scale-105 transition-transform mb-4 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.9)]">
                     <Upload className="w-7 h-7" />
                   </div>
-                  <h3 className="text-sm font-semibold text-[#0f172a] mb-1">
+                  <h3 className="text-[15px] font-semibold text-[#1d1d1f] tracking-[-0.025em] mb-1">
                     Drag and drop your field survey photo or video
                   </h3>
-                  <p className="text-xs text-[#475569] mb-4 text-center max-w-sm">
+                  <p className="text-xs text-[#1d1d1f]/60 mb-5 text-center max-w-sm leading-relaxed">
                     Supports JPG, PNG, WEBP images and MP4/MOV/AVI videos. Pinpointed vision segmentation identifies weeds and crops automatically.
                   </p>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
                     <Button size="sm" variant="secondary" onClick={() => fileInputRef.current?.click()}>
                       Browse Photo / Video
                     </Button>
-                    <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); loadReferenceFieldImage(); }}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        loadReferenceFieldImage();
+                      }}
+                    >
                       Try Pinpoint Preset
                     </Button>
                   </div>
                 </div>
               ) : (
-                <div className="relative rounded-xl hud-bezel overflow-hidden flex items-center justify-center min-h-[440px]">
-                  <span className="hud-corner border-l-2 border-t-2 left-3 top-3 rounded-tl" />
-                  <span className="hud-corner border-r-2 border-t-2 right-3 top-3 rounded-tr" />
-                  <span className="hud-corner border-l-2 border-b-2 left-3 bottom-3 rounded-bl" />
-                  <span className="hud-corner border-r-2 border-b-2 right-3 bottom-3 rounded-br" />
-                  {/* Media Display: Video Preview or Annotated/Original Image */}
-                  {fileType === 'video' && (!analysisResult || viewMode === 'original') ? (
-                    <video
-                      src={previewUrl}
-                      controls
-                      autoPlay
-                      muted
-                      loop
-                      className="max-h-[580px] w-auto max-w-full object-contain rounded-lg"
-                    />
-                  ) : (
-                    <img
-                      src={
-                        analysisResult && viewMode === 'annotated' && analysisResult.annotated_url
-                          ? analysisResult.annotated_url
-                          : previewUrl
-                      }
-                      alt="Field crop and weed view"
-                      className="max-h-[580px] w-auto max-w-full object-contain rounded-lg"
-                    />
-                  )}
+                /* visionOS Spatial Dark Glass Bezel */
+                <div className="liquid-glass-dark-hud p-2.5 rounded-[28px]">
+                  <div className="relative rounded-[20px] overflow-hidden flex items-center justify-center min-h-[440px] bg-black/90">
+                    {fileType === 'video' && (!analysisResult || viewMode === 'original') ? (
+                      <video
+                        src={previewUrl}
+                        controls
+                        autoPlay
+                        muted
+                        loop
+                        className="max-h-[580px] w-auto max-w-full object-contain rounded-xl"
+                      />
+                    ) : (
+                      <img
+                        src={
+                          analysisResult && viewMode === 'annotated' && analysisResult.annotated_url
+                            ? analysisResult.annotated_url
+                            : previewUrl
+                        }
+                        alt="Field crop and weed view"
+                        className="max-h-[580px] w-auto max-w-full object-contain rounded-xl"
+                      />
+                    )}
 
-                  {/* Top-Right Badges */}
-                  <div className="absolute top-3 right-3 flex items-center gap-2">
-                    <span className="text-[10.5px] px-2.5 py-1 rounded-md bg-slate-950/80 backdrop-blur-md border border-white/15 text-white/90 font-mono tabular-nums tracking-tight">
-                      {analysisResult
-                        ? `${analysisResult.image_width} × ${analysisResult.image_height}`
-                        : selectedFile?.name}
-                    </span>
+                    {/* Floating visionOS Glass Pill */}
+                    <div className="absolute top-3 right-3 flex items-center gap-2">
+                      <span className="text-[11px] px-3 py-1 rounded-full bg-white/15 backdrop-blur-xl border border-white/30 text-white font-mono tabular-nums tracking-tight shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.5)]">
+                        {analysisResult
+                          ? `${analysisResult.image_width} × ${analysisResult.image_height}`
+                          : selectedFile?.name}
+                      </span>
+                    </div>
                   </div>
                 </div>
               )}
@@ -420,8 +411,8 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
             </CardContent>
 
             {/* Bottom Workspace Action Bar */}
-            <div className="p-4 border-t border-[#e2e8f0] bg-[#f8fafc]/50 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
+            <div className="px-6 py-4 border-t border-white/60 bg-white/35 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
                 <Button
                   variant="primary"
                   size="md"
@@ -429,7 +420,6 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
                   disabled={!selectedFile || isAnalyzing}
                   isLoading={isAnalyzing}
                   icon={<Sparkles className="w-4 h-4" />}
-                  className="shadow-[0_8px_22px_-10px_rgba(5,150,105,0.85)]"
                 >
                   {isAnalyzing ? 'Detecting Pinpointed Targets...' : 'Run Pinpoint AI Detection'}
                 </Button>
@@ -461,67 +451,70 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
             </div>
           </Card>
 
-          {/* Error Message if any */}
           {errorMsg && (
-            <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2.5">
-              <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
+            <div className="p-4 rounded-[20px] bg-red-500/12 backdrop-blur-xl border border-red-400/30 text-xs text-red-700 flex items-center gap-2.5">
+              <AlertTriangle className="w-4 h-4 text-[#FF3B30] shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
         </div>
 
         {/* Right Column: Parameters & Detections List (4 Cols) */}
-        <div className="lg:col-span-4 space-y-4">
-          {/* Annotation Style Card */}
+        <div className="lg:col-span-4 space-y-5">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-xs">
-                <Palette className="w-4 h-4 text-[#4f46e5]" />
+              <CardTitle className="flex items-center gap-2 text-[14px]">
+                <Palette className="w-4 h-4 text-[#5B4DF5]" />
                 Pinpointed Box Color Mapping
               </CardTitle>
               <CardDescription>Matching high-precision commercial ag platforms</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex items-center justify-between p-2.5 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] text-xs">
+            <CardContent className="space-y-2.5">
+              <div className="flex items-center justify-between p-3 rounded-2xl bg-white/60 border border-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] text-xs">
                 <div className="flex items-center gap-2.5">
                   <span className="w-3 h-3 rounded-full bg-[#5B4DF5]" />
-                  <span className="font-semibold text-[#0f172a]">Royal Blue / Violet</span>
+                  <span className="font-semibold text-[#1d1d1f]">Royal Blue / Violet</span>
                 </div>
-                <span className="text-[10px] text-[#4338ca] font-mono">weed · spray</span>
+                <span className="text-[11px] text-[#4338ca] bg-indigo-500/10 rounded-full px-2.5 py-0.5 font-mono">
+                  weed · spray
+                </span>
               </div>
 
-              <div className="flex items-center justify-between p-2.5 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] text-xs">
+              <div className="flex items-center justify-between p-3 rounded-2xl bg-white/60 border border-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] text-xs">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-3 h-3 rounded-full bg-[#EF4444]" />
-                  <span className="font-semibold text-[#0f172a]">Vibrant Crimson / Red</span>
+                  <span className="w-3 h-3 rounded-full bg-[#FF3B30]" />
+                  <span className="font-semibold text-[#1d1d1f]">Vibrant Crimson / Red</span>
                 </div>
-                <span className="text-[10px] text-red-700 font-mono">high severity</span>
+                <span className="text-[11px] text-red-700 bg-red-500/10 rounded-full px-2.5 py-0.5 font-mono">
+                  high severity
+                </span>
               </div>
 
-              <div className="flex items-center justify-between p-2.5 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] text-xs">
+              <div className="flex items-center justify-between p-3 rounded-2xl bg-white/60 border border-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] text-xs">
                 <div className="flex items-center gap-2.5">
                   <span className="w-3 h-3 rounded-full bg-[#A78BFA]" />
-                  <span className="font-semibold text-[#0f172a]">Soft Lavender Pill</span>
+                  <span className="font-semibold text-[#1d1d1f]">Soft Lavender Pill</span>
                 </div>
-                <span className="text-[10px] text-[#6d28d9] font-mono">crop tag</span>
+                <span className="text-[11px] text-purple-700 bg-purple-500/10 rounded-full px-2.5 py-0.5 font-mono">
+                  crop tag
+                </span>
               </div>
             </CardContent>
           </Card>
 
-          {/* Analysis Parameters Card */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-emerald-600" />
+                <Sliders className="w-4 h-4 text-[#0066cc]" />
                 Sensitivity Threshold
               </CardTitle>
               <CardDescription>Minimum detection confidence cutoff</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               <div>
-                <div className="flex items-center justify-between text-xs mb-2">
-                  <span className="text-slate-500 font-medium">Confidence Level</span>
-                  <span className="font-mono tabular-nums text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md px-2 py-0.5 font-semibold">
+                <div className="flex items-center justify-between text-xs mb-3">
+                  <span className="text-[#1d1d1f]/60 font-medium">Confidence Level</span>
+                  <span className="font-mono tabular-nums text-[#0066cc] bg-[#0071E3]/10 border border-[#0071E3]/20 rounded-full px-3 py-0.5 font-semibold">
                     {Math.round(confidenceThreshold * 100)}%
                   </span>
                 </div>
@@ -532,9 +525,9 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
                   step="0.05"
                   value={confidenceThreshold}
                   onChange={(e) => setConfidenceThreshold(parseFloat(e.target.value))}
-                  className="w-full cursor-pointer h-1.5 rounded-full"
+                  className="w-full cursor-pointer"
                 />
-                <div className="flex justify-between text-[9px] text-slate-400 font-mono mt-1.5 tracking-tight">
+                <div className="flex justify-between text-[10px] text-[#1d1d1f]/55 font-mono tabular-nums mt-2">
                   <span>0.10 · PERMISSIVE</span>
                   <span>0.95 · STRICT</span>
                 </div>
@@ -542,13 +535,12 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
             </CardContent>
           </Card>
 
-          {/* Detections Summary & Class List */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
                 <span>Localized Plant Targets</span>
                 {analysisResult && (
-                  <span className="text-xs font-mono font-normal text-[#475569]">
+                  <span className="text-xs font-mono tabular-nums font-normal text-[#1d1d1f]/65 liquid-glass-pill px-2.5 py-0.5">
                     {analysisResult.processing_time_ms.toFixed(0)} ms
                   </span>
                 )}
@@ -562,73 +554,73 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
             <CardContent>
               {analysisResult ? (
                 <div className="space-y-3">
-                  <div className="grid grid-cols-2 gap-2 text-center">
-                    <div className="p-2.5 rounded-lg bg-indigo-50 border border-indigo-200">
-                      <span className="text-[9px] text-indigo-600 uppercase font-bold tracking-wider">Weeds Target</span>
-                      <p className="text-xl font-bold text-indigo-800 font-mono tabular-nums">
+                  <div className="grid grid-cols-2 gap-2.5 text-center">
+                    <div className="p-3 rounded-2xl bg-indigo-500/10 border border-white/70">
+                      <span className="text-[10px] text-indigo-700 uppercase font-semibold tracking-wider">
+                        Weeds Target
+                      </span>
+                      <p className="text-2xl font-semibold text-indigo-800 font-mono tabular-nums mt-0.5">
                         {analysisResult.weed_detections}
                       </p>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-purple-50 border border-purple-200">
-                      <span className="text-[9px] text-purple-600 uppercase font-bold tracking-wider">Crops Verified</span>
-                      <p className="text-xl font-bold text-purple-800 font-mono tabular-nums">
+                    <div className="p-3 rounded-2xl bg-purple-500/10 border border-white/70">
+                      <span className="text-[10px] text-purple-700 uppercase font-semibold tracking-wider">
+                        Crops Verified
+                      </span>
+                      <p className="text-2xl font-semibold text-purple-800 font-mono tabular-nums mt-0.5">
                         {analysisResult.total_detections - analysisResult.weed_detections}
                       </p>
                     </div>
                   </div>
 
-                  {/* List of Detections */}
-                  <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                  <div className="space-y-2 max-h-[320px] overflow-y-auto pr-0.5">
                     {analysisResult.detections.map((det, idx) => {
                       const isWeed = det.is_weed;
+                      const isHigh = String(det.severity_level || '').toLowerCase() === 'high';
                       return (
                         <div
                           key={idx}
                           onClick={() => setSelectedDetection(det)}
-                          className={`relative overflow-hidden rounded-xl border pl-3.5 pr-3 py-2.5 transition-all duration-200 cursor-pointer ${
+                          className={`bg-white/60 hover:bg-white/85 backdrop-blur-md border border-white/80 rounded-2xl p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] transition-all cursor-pointer ${
                             selectedDetection === det
-                              ? isWeed
-                                ? 'bg-indigo-50/90 border-indigo-400 shadow-sm'
-                                : 'bg-purple-50/90 border-purple-400 shadow-sm'
-                              : 'bg-white border-slate-200/80 hover:border-slate-300 hover:shadow-sm'
+                              ? 'ring-2 ring-[#0071E3]/50 bg-white/90'
+                              : ''
                           }`}
                         >
-                          <span
-                            className={`absolute left-0 top-0 bottom-0 w-[3px] ${
-                              isWeed
-                                ? String(det.severity_level || '').toLowerCase() === 'high'
-                                  ? 'bg-red-500'
-                                  : 'bg-indigo-500'
-                                : 'bg-purple-400'
-                            }`}
-                          />
                           <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
+                            <div className="flex items-start gap-2.5 min-w-0">
                               <span
-                                className={`text-xs font-semibold block truncate tracking-tight ${
-                                  isWeed ? 'text-indigo-800' : 'text-purple-800'
+                                className={`mt-1 w-2.5 h-2.5 rounded-full shrink-0 ${
+                                  isWeed
+                                    ? isHigh
+                                      ? 'bg-[#FF3B30]'
+                                      : 'bg-[#5B4DF5]'
+                                    : 'bg-[#A78BFA]'
                                 }`}
-                              >
-                                {det.class_label}
-                              </span>
-                              {det.scientific_name && (
-                                <span className="text-[10px] text-slate-400 italic">
-                                  {det.scientific_name}
+                              />
+                              <div className="min-w-0">
+                                <span className="text-[13px] font-semibold text-[#1d1d1f] block truncate tracking-[-0.01em]">
+                                  {det.class_label}
                                 </span>
-                              )}
+                                {det.scientific_name && (
+                                  <span className="text-[11px] text-[#1d1d1f]/60 italic block truncate">
+                                    {det.scientific_name}
+                                  </span>
+                                )}
+                              </div>
                             </div>
-                            <div className="flex flex-col items-end gap-1 shrink-0">
-                              <span className="text-[11px] font-mono tabular-nums font-bold text-slate-900">
+                            <div className="flex flex-col items-end gap-1.5 shrink-0">
+                              <span className="text-xs font-mono tabular-nums font-semibold text-[#1d1d1f]">
                                 {(det.confidence * 100).toFixed(1)}%
                               </span>
-                              <div className="h-1 w-14 rounded-full bg-slate-100 overflow-hidden">
+                              <div className="h-1.5 w-14 rounded-full bg-black/[0.08] overflow-hidden">
                                 <div
                                   className={`h-full rounded-full transition-all ${
                                     det.confidence >= 0.9
-                                      ? 'bg-emerald-500'
+                                      ? 'bg-[#34C759]'
                                       : det.confidence >= 0.75
-                                        ? 'bg-amber-500'
-                                        : 'bg-red-500'
+                                        ? 'bg-[#FF9500]'
+                                        : 'bg-[#FF3B30]'
                                   }`}
                                   style={{ width: `${Math.min(100, det.confidence * 100)}%` }}
                                 />
@@ -636,17 +628,19 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
                             </div>
                           </div>
 
-                          <div className="flex items-center justify-between gap-2 mt-2">
+                          <div className="flex items-center justify-between gap-2 mt-2.5 pl-5">
                             <span
-                              className={`text-[9px] font-bold tracking-wider px-1.5 py-0.5 rounded ${
+                              className={`text-[10px] font-medium px-2.5 py-0.5 rounded-full ${
                                 isWeed
-                                  ? 'bg-indigo-100 text-indigo-700'
-                                  : 'bg-purple-100 text-purple-700'
+                                  ? isHigh
+                                    ? 'bg-red-500/12 text-red-700'
+                                    : 'bg-indigo-500/12 text-indigo-700'
+                                  : 'bg-purple-500/12 text-purple-700'
                               }`}
                             >
-                              {isWeed ? 'ACTION REQUIRED' : 'BENIGN CROP'}
+                              {isWeed ? 'Action Required' : 'Benign Crop'}
                             </span>
-                            <span className="font-mono tabular-nums text-[9.5px] text-slate-400">
+                            <span className="font-mono tabular-nums text-[10px] text-[#1d1d1f]/55">
                               [{(det.bbox.x * 100).toFixed(0)}%, {(det.bbox.y * 100).toFixed(0)}%]
                             </span>
                           </div>
@@ -656,9 +650,9 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
                   </div>
                 </div>
               ) : (
-                <div className="p-6 text-center text-xs text-[#64748b]">
-                  <Target className="w-8 h-8 text-[#cbd5e1] mx-auto mb-2" />
-                  Upload an image and click <strong>Run Pinpoint AI Detection</strong> to view pinpointed boxes.
+                <div className="p-6 text-center text-xs text-[#1d1d1f]/60">
+                  <Target className="w-8 h-8 text-[#1d1d1f]/30 mx-auto mb-2" />
+                  Upload an image and click <strong className="text-[#1d1d1f]">Run Pinpoint AI Detection</strong> to view pinpointed boxes.
                 </div>
               )}
             </CardContent>

@@ -9,11 +9,7 @@ import {
   Zap,
   Radio,
   MapPin,
-  ExternalLink,
   ChevronDown,
-  Compass,
-  Plus,
-  Minus,
   Maximize2,
   Camera,
   Layers,
@@ -30,16 +26,15 @@ import {
   Tooltip,
 } from 'recharts';
 
-// ── Detection bounding box types & keyframes ──────────────────────────────
 type DetBox = {
   id: string;
   label: string;
   conf: number;
   isWeed: boolean;
-  top: number;   // %
-  left: number;  // %
-  width: number; // %
-  height: number; // %
+  top: number;
+  left: number;
+  width: number;
+  height: number;
 };
 
 const DETECTION_KEYFRAMES: DetBox[][] = [
@@ -92,7 +87,6 @@ export const OverviewPage: React.FC = () => {
   const navigate = useNavigate();
   const [analyticsRange, setAnalyticsRange] = useState<'1D' | '7D' | '30D'>('7D');
 
-  // ── Live detection feed state ──────────────────────────────────────────
   const [detBoxes, setDetBoxes] = useState<DetBox[]>(DETECTION_KEYFRAMES[0]);
   const [recSeconds, setRecSeconds] = useState(24);
 
@@ -101,7 +95,6 @@ export const OverviewPage: React.FC = () => {
 
     const boxTimer = setInterval(() => {
       frameIdx = (frameIdx + 1) % DETECTION_KEYFRAMES.length;
-      // Apply slight confidence jitter each tick to look like live tracking
       const jittered = DETECTION_KEYFRAMES[frameIdx].map(b => ({
         ...b,
         conf: Math.round(
@@ -121,20 +114,18 @@ export const OverviewPage: React.FC = () => {
     };
   }, []);
 
-  // Sparkline SVG Component
   const Sparkline = ({ points, color }: { points: string; color: string }) => (
     <svg className="w-20 h-6 overflow-visible" viewBox="0 0 80 24" fill="none">
       <path
         d={points}
         stroke={color}
-        strokeWidth="2"
+        strokeWidth="2.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
     </svg>
   );
 
-  // Weekly analytics data
   const weeklyData = [
     { day: 'Mon', weeds: 14, crop: 38 },
     { day: 'Tue', weeds: 19, crop: 45 },
@@ -146,37 +137,36 @@ export const OverviewPage: React.FC = () => {
   ];
 
   return (
-    <div className="max-w-[1600px] mx-auto space-y-5 select-none pb-6">
+    <div className="max-w-[1600px] mx-auto space-y-6 select-none pb-8">
       {/* 1. Welcome Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 shadow-[0_4px_14px_-4px_rgba(5,150,105,0.55)] flex items-center justify-center shrink-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-[15px] bg-gradient-to-br from-[#00A86B] to-[#34C759] shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_6px_18px_rgba(0,168,107,0.3)] flex items-center justify-center shrink-0">
             <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2C6.5 2 2 6.5 2 12c0 3.5 1.8 6.6 4.6 8.4-.2-1.3-.2-2.7.1-4.1.7-3.4 3.1-6.1 6.3-7.3 1.3-.5 2.7-.7 4.1-.7-1.4 1.4-2.5 3-3.2 4.8-.8 2-1 4.2-.6 6.3.9.4 1.9.6 2.9.6 5.5 0 10-4.5 10-10C26 6.5 17.5 2 12 2z" />
             </svg>
           </div>
           <div>
-            <h2 className="text-lg font-bold text-[#0f172a] tracking-tight">
-              Welcome back, Dan!
+            <h2 className="text-[22px] font-semibold text-[#1d1d1f] tracking-[-0.025em] leading-tight">
+              Welcome back, Dan
             </h2>
-            <p className="text-xs text-[#475569]">
-              Here's what's happening with your fields today.
+            <p className="text-[13px] text-[#1d1d1f]/60 mt-0.5">
+              Here&apos;s what&apos;s happening across your rice paddies today.
             </p>
           </div>
         </div>
 
-        {/* Date Filter Button */}
         <div className="flex items-center gap-2">
-          <button className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] hover:border-[#cbd5e1] text-xs font-medium text-[#0f172a] transition-colors">
-            <Calendar className="w-3.5 h-3.5 text-[#475569]" />
+          <button className="liquid-glass-pill flex items-center gap-2 px-4 py-2 text-xs font-medium text-[#1d1d1f] hover:brightness-105">
+            <Calendar className="w-3.5 h-3.5 text-[#1d1d1f]/60" />
             <span>Last 7 Days</span>
-            <ChevronDown className="w-3 h-3 text-[#64748b]" />
+            <ChevronDown className="w-3.5 h-3.5 text-[#1d1d1f]/60" />
           </button>
         </div>
       </div>
 
-      {/* 1b. Quick Actions — hardware launchpads */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* 1b. Quick Actions — Liquid Glass Launchpads */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { title: 'Image Analysis', hint: 'Pinpoint foliage scan', path: '/detection', icon: ImageIcon },
           { title: 'Live Detection', hint: 'Camera uplink HUD', path: '/live', icon: Camera },
@@ -188,375 +178,314 @@ export const OverviewPage: React.FC = () => {
             <button
               key={qa.title}
               onClick={() => navigate(qa.path)}
-              className="group relative flex items-center gap-3 p-3.5 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:border-emerald-500/30 hover:shadow-md transition-all duration-200 text-left"
+              className="group relative flex items-center gap-3.5 p-4 liquid-glass-panel rice-card-hover text-left active:scale-[0.98]"
             >
-              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200/70 text-emerald-700 flex items-center justify-center shrink-0 group-hover:from-emerald-600 group-hover:to-teal-600 group-hover:text-white group-hover:border-emerald-600 transition-colors duration-200">
-                <Icon className="w-4 h-4" />
+              <div className="w-10 h-10 rounded-[14px] bg-[#0071E3]/10 border border-white/80 text-[#0066cc] flex items-center justify-center shrink-0 group-hover:bg-[#0071E3] group-hover:text-white transition-colors duration-200 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.9)]">
+                <Icon className="w-[18px] h-[18px]" />
               </div>
               <div className="min-w-0 flex-1">
-                <span className="block text-[12px] font-semibold text-slate-900 tracking-tight truncate">
+                <span className="block text-[13.5px] font-semibold text-[#1d1d1f] tracking-[-0.02em] truncate">
                   {qa.title}
                 </span>
-                <span className="block text-[10px] text-slate-400 truncate">{qa.hint}</span>
+                <span className="block text-[11px] text-[#1d1d1f]/60 truncate">{qa.hint}</span>
               </div>
-              <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-600 group-hover:translate-x-1 transition-all duration-200 shrink-0" />
+              <ArrowUpRight className="w-4 h-4 text-[#1d1d1f]/40 group-hover:text-[#0066cc] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200 shrink-0" />
             </button>
           );
         })}
       </div>
 
-      {/* 2. Top 5 Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
-        {/* Card 1: Total Images Processed */}
-        <div className="group p-4 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:border-emerald-500/30 hover:shadow-md transition-all duration-200 flex flex-col justify-between">
+      {/* 2. Top 5 Metric Liquid Glass Bento Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div className="group p-5 liquid-glass-panel rice-card-hover flex flex-col justify-between">
           <div>
-            <div className="flex items-center gap-2.5 mb-2">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-600/25 flex items-center justify-center ring-1 ring-white/40">
-                <ImageIcon className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-2.5 mb-3">
+              <div className="w-8 h-8 rounded-[11px] bg-emerald-500/12 border border-white/80 text-[#00A86B] flex items-center justify-center">
+                <ImageIcon className="w-4 h-4" />
               </div>
-              <span className="text-xs text-[#475569] font-medium">Total Images Processed</span>
+              <span className="text-xs text-[#1d1d1f]/60 font-medium">Total Images</span>
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-[22px] leading-none font-bold text-slate-900 tracking-tight font-mono tabular-nums">125.4K</span>
-              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-md px-1.5 py-0.5 flex items-center gap-0.5">
+              <span className="text-[26px] leading-none font-semibold text-[#1d1d1f] tracking-[-0.03em] font-mono tabular-nums">
+                125.4K
+              </span>
+              <span className="text-[11px] font-medium text-emerald-700 bg-emerald-500/12 rounded-full px-2.5 py-0.5 tabular-nums">
                 ↑ 12.5%
               </span>
             </div>
           </div>
-          <div className="pt-2 flex justify-end">
-            <Sparkline points="M 0 18 Q 20 22 40 10 T 80 4" color="#059669" />
+          <div className="pt-3 flex justify-end">
+            <Sparkline points="M 0 18 Q 20 22 40 10 T 80 4" color="#00A86B" />
           </div>
         </div>
 
-        {/* Card 2: Weeds Detected */}
-        <div className="group p-4 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:border-emerald-500/30 hover:shadow-md transition-all duration-200 flex flex-col justify-between">
+        <div className="group p-5 liquid-glass-panel rice-card-hover flex flex-col justify-between">
           <div>
-            <div className="flex items-center gap-2.5 mb-2">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-600/25 flex items-center justify-center ring-1 ring-white/40">
-                <Sprout className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-2.5 mb-3">
+              <div className="w-8 h-8 rounded-[11px] bg-emerald-500/12 border border-white/80 text-[#00A86B] flex items-center justify-center">
+                <Sprout className="w-4 h-4" />
               </div>
-              <span className="text-xs text-[#475569] font-medium">Weeds Detected</span>
+              <span className="text-xs text-[#1d1d1f]/60 font-medium">Weeds Detected</span>
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-[22px] leading-none font-bold text-slate-900 tracking-tight font-mono tabular-nums">18.7K</span>
-              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-md px-1.5 py-0.5 flex items-center gap-0.5">
+              <span className="text-[26px] leading-none font-semibold text-[#1d1d1f] tracking-[-0.03em] font-mono tabular-nums">
+                18.7K
+              </span>
+              <span className="text-[11px] font-medium text-emerald-700 bg-emerald-500/12 rounded-full px-2.5 py-0.5 tabular-nums">
                 ↑ 8.3%
               </span>
             </div>
           </div>
-          <div className="pt-2 flex justify-end">
-            <Sparkline points="M 0 16 Q 20 18 40 14 T 80 6" color="#059669" />
+          <div className="pt-3 flex justify-end">
+            <Sparkline points="M 0 16 Q 20 18 40 14 T 80 6" color="#34C759" />
           </div>
         </div>
 
-        {/* Card 3: Detection Accuracy */}
-        <div className="group p-4 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:border-emerald-500/30 hover:shadow-md transition-all duration-200 flex flex-col justify-between">
+        <div className="group p-5 liquid-glass-panel rice-card-hover flex flex-col justify-between">
           <div>
-            <div className="flex items-center gap-2.5 mb-2">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-cyan-500 to-sky-600 text-white shadow-sm shadow-cyan-600/25 flex items-center justify-center ring-1 ring-white/40">
-                <Crosshair className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-2.5 mb-3">
+              <div className="w-8 h-8 rounded-[11px] bg-[#0071E3]/12 border border-white/80 text-[#0066cc] flex items-center justify-center">
+                <Crosshair className="w-4 h-4" />
               </div>
-              <span className="text-xs text-[#475569] font-medium">Detection Accuracy</span>
+              <span className="text-xs text-[#1d1d1f]/60 font-medium">Accuracy</span>
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-[22px] leading-none font-bold text-slate-900 tracking-tight font-mono tabular-nums">96.8%</span>
-              <span className="text-[10px] font-semibold text-cyan-700 bg-cyan-50 border border-cyan-100 rounded-md px-1.5 py-0.5 flex items-center gap-0.5">
+              <span className="text-[26px] leading-none font-semibold text-[#1d1d1f] tracking-[-0.03em] font-mono tabular-nums">
+                96.8%
+              </span>
+              <span className="text-[11px] font-medium text-[#0066cc] bg-[#0071E3]/12 rounded-full px-2.5 py-0.5 tabular-nums">
                 ↑ 0.2%
               </span>
             </div>
           </div>
-          <div className="pt-2 flex justify-end">
-            <Sparkline points="M 0 14 Q 20 12 40 16 T 80 8" color="#06B6D4" />
+          <div className="pt-3 flex justify-end">
+            <Sparkline points="M 0 14 Q 20 12 40 16 T 80 8" color="#0071E3" />
           </div>
         </div>
 
-        {/* Card 4: Active Models */}
-        <div className="group p-4 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:border-emerald-500/30 hover:shadow-md transition-all duration-200 flex flex-col justify-between">
+        <div className="group p-5 liquid-glass-panel rice-card-hover flex flex-col justify-between">
           <div>
-            <div className="flex items-center gap-2.5 mb-2">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-purple-500 to-violet-600 text-white shadow-sm shadow-purple-600/25 flex items-center justify-center ring-1 ring-white/40">
-                <Box className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-2.5 mb-3">
+              <div className="w-8 h-8 rounded-[11px] bg-purple-500/12 border border-white/80 text-[#AF52DE] flex items-center justify-center">
+                <Box className="w-4 h-4" />
               </div>
-              <span className="text-xs text-[#475569] font-medium">Active Models</span>
+              <span className="text-xs text-[#1d1d1f]/60 font-medium">Active Models</span>
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-[22px] leading-none font-bold text-slate-900 tracking-tight font-mono tabular-nums">3</span>
-              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-md px-1.5 py-0.5 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-[26px] leading-none font-semibold text-[#1d1d1f] tracking-[-0.03em] font-mono tabular-nums">
+                3
+              </span>
+              <span className="text-[11px] font-medium text-emerald-700 bg-emerald-500/12 rounded-full px-2.5 py-0.5 flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#34C759] animate-pulse" />
                 Stable
               </span>
             </div>
           </div>
-          <div className="pt-2 flex justify-end">
-            <Sparkline points="M 0 14 Q 25 8 50 16 T 80 10" color="#A855F7" />
+          <div className="pt-3 flex justify-end">
+            <Sparkline points="M 0 14 Q 25 8 50 16 T 80 10" color="#AF52DE" />
           </div>
         </div>
 
-        {/* Card 5: Processing Speed */}
-        <div className="group p-4 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:border-emerald-500/30 hover:shadow-md transition-all duration-200 flex flex-col justify-between">
+        <div className="group p-5 liquid-glass-panel rice-card-hover flex flex-col justify-between">
           <div>
-            <div className="flex items-center gap-2.5 mb-2">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm shadow-amber-600/25 flex items-center justify-center ring-1 ring-white/40">
-                <Zap className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-2.5 mb-3">
+              <div className="w-8 h-8 rounded-[11px] bg-amber-500/12 border border-white/80 text-[#FF9500] flex items-center justify-center">
+                <Zap className="w-4 h-4" />
               </div>
-              <span className="text-xs text-[#475569] font-medium">Processing Speed</span>
+              <span className="text-xs text-[#1d1d1f]/60 font-medium">Throughput</span>
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-[22px] leading-none font-bold text-slate-900 tracking-tight font-mono tabular-nums">42 FPS</span>
-              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-md px-1.5 py-0.5 flex items-center gap-0.5">
+              <span className="text-[26px] leading-none font-semibold text-[#1d1d1f] tracking-[-0.03em] font-mono tabular-nums">
+                42 FPS
+              </span>
+              <span className="text-[11px] font-medium text-emerald-700 bg-emerald-500/12 rounded-full px-2.5 py-0.5 tabular-nums">
                 ↑ 6.1%
               </span>
             </div>
           </div>
-          <div className="pt-2 flex justify-end">
-            <Sparkline points="M 0 18 Q 20 14 45 18 T 80 6" color="#F59E0B" />
+          <div className="pt-3 flex justify-end">
+            <Sparkline points="M 0 18 Q 20 14 45 18 T 80 6" color="#FF9500" />
           </div>
         </div>
       </div>
 
-      {/* 3. Middle Row: Live Feed | Field Intelligence Heatmap | Recent Detections */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      {/* 3. Middle Row: Live Feed | Field Intelligence | Recent Detections */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Live Detection Feed (5 Cols) */}
-        <div className="lg:col-span-5 rounded-xl bg-[#ffffff] border border-[#e2e8f0] p-4 flex flex-col justify-between overflow-hidden">
-          {/* Header */}
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <Radio className="w-4 h-4 text-emerald-600" />
-              <span className="text-xs font-bold text-[#0f172a]">Live Detection Feed</span>
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-600 text-white border border-emerald-500 tracking-wider shadow-sm">
+        <div className="lg:col-span-5 liquid-glass-panel p-6 flex flex-col justify-between overflow-hidden">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2.5">
+              <Radio className="w-4 h-4 text-[#00A86B]" />
+              <span className="text-[14px] font-semibold text-[#1d1d1f] tracking-[-0.02em]">
+                Live Detection Feed
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#00A86B] text-white tracking-wide">
                 LIVE
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-950/70 border border-red-500/40 text-[10px] text-red-300 font-mono">
-                <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+              <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1d1d1f]/85 backdrop-blur-xl border border-white/20 text-[10.5px] text-white font-mono tabular-nums">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#FF3B30] animate-pulse" />
                 REC {String(Math.floor(recSeconds / 60)).padStart(2, '0')}:{String(recSeconds % 60).padStart(2, '0')}
               </span>
-              <button className="text-[#64748b] hover:text-[#0f172a] text-xs">✕</button>
             </div>
           </div>
 
-          {/* Aerial Field View with Video Player and Bounding Boxes */}
-          <div className="relative rounded-lg overflow-hidden border border-[#e2e8f0] aspect-[16/10] bg-black">
-            {/* Real Drone Video Playing */}
-            <video
-              src="/drone_feed.mp4"
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="w-full h-full object-cover"
-            />
+          <div className="liquid-glass-dark-hud p-2 rounded-[24px]">
+            <div className="relative rounded-[16px] overflow-hidden aspect-[16/10] bg-black">
+              <video
+                src="/drone_feed.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full h-full object-cover"
+              />
 
-            {/* Dynamic Detection Boxes Overlay */}
-            <div className="absolute inset-0 pointer-events-none">
-              {detBoxes.map(box => (
-                <div
-                  key={box.id}
-                  className={`absolute rounded flex flex-col items-start pointer-events-none
-                    transition-all duration-700 ease-in-out
-                    ${box.isWeed
-                      ? 'border-2 border-red-500 bg-red-500/15'
-                      : 'border-2 border-emerald-400 bg-emerald-400/15'
-                    }`}
-                  style={{
-                    top: `${box.top}%`,
-                    left: `${box.left}%`,
-                    width: `${box.width}%`,
-                    height: `${box.height}%`,
-                  }}
-                >
-                  <span className={`text-white text-[9px] font-bold px-1.5 py-0.5 rounded-t -mt-4 ml-0 shadow
-                    ${box.isWeed ? 'bg-red-500' : 'bg-emerald-500'}`}>
-                    {box.label} {box.conf.toFixed(1)}%
-                  </span>
-                </div>
-              ))}
-            </div>
+              <div className="absolute inset-0 pointer-events-none">
+                {detBoxes.map(box => (
+                  <div
+                    key={box.id}
+                    className={`absolute rounded-lg flex flex-col items-start pointer-events-none
+                      transition-all duration-700 ease-in-out
+                      ${box.isWeed
+                        ? 'border-2 border-[#FF3B30] bg-[#FF3B30]/15'
+                        : 'border-2 border-[#34C759] bg-[#34C759]/15'
+                      }`}
+                    style={{
+                      top: `${box.top}%`,
+                      left: `${box.left}%`,
+                      width: `${box.width}%`,
+                      height: `${box.height}%`,
+                    }}
+                  >
+                    <span className={`text-white text-[9px] font-semibold px-1.5 py-0.5 rounded-t-md -mt-4 ml-0 shadow font-mono tabular-nums
+                      ${box.isWeed ? 'bg-[#FF3B30]' : 'bg-[#34C759]'}`}>
+                      {box.label} {box.conf.toFixed(1)}%
+                    </span>
+                  </div>
+                ))}
+              </div>
 
-            {/* Bottom Overlay Label */}
-            <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[11px] text-white bg-slate-950/70 backdrop-blur-md px-2.5 py-1 rounded z-10 border border-white/10">
-              <span className="flex items-center gap-1.5 font-medium">
-                <Camera className="w-3.5 h-3.5 text-emerald-600" />
-                Drone Camera — Field A1
-              </span>
-              <Maximize2 className="w-3.5 h-3.5 text-[#475569] cursor-pointer" />
+              <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between text-[11px] text-white bg-white/15 backdrop-blur-xl px-3 py-1.5 rounded-full z-10 border border-white/30 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.5)]">
+                <span className="flex items-center gap-1.5 font-medium">
+                  <Camera className="w-3.5 h-3.5 text-[#34C759]" />
+                  Drone Camera — Field A1
+                </span>
+                <Maximize2 className="w-3.5 h-3.5 text-white/75 cursor-pointer" />
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Field Intelligence Map with Heatmap (4 Cols) */}
-        <div className="lg:col-span-4 rounded-xl bg-[#ffffff] border border-[#e2e8f0] p-4 flex flex-col justify-between overflow-hidden">
-          {/* Header */}
-          <div className="flex items-center justify-between mb-3">
+        {/* Field Intelligence Map (4 Cols) */}
+        <div className="lg:col-span-4 liquid-glass-panel p-6 flex flex-col justify-between overflow-hidden">
+          <div className="flex items-center justify-between mb-4">
             <div>
-              <span className="text-xs font-bold text-[#0f172a] flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="text-[14px] font-semibold text-[#1d1d1f] tracking-[-0.02em] flex items-center gap-1.5">
+                <MapPin className="w-4 h-4 text-[#0066cc]" />
                 Field Intelligence
               </span>
-              <span className="text-[10px] text-[#64748b] block">Paddy Field — A1</span>
+              <span className="text-[11px] text-[#1d1d1f]/60 block mt-0.5">Paddy Field — A1</span>
             </div>
             <button
               onClick={() => navigate('/batch')}
-              className="text-xs text-[#475569] hover:text-[#0f172a] flex items-center gap-1 transition-colors"
+              className="liquid-glass-pill text-xs text-[#0066cc] font-medium flex items-center gap-1 px-3 py-1 hover:brightness-105"
             >
               <span>View Map</span>
               <ArrowUpRight className="w-3 h-3" />
             </button>
           </div>
 
-          {/* Map Surface with Heatmap Overlay */}
-          <div className="relative rounded-lg overflow-hidden border border-[#e2e8f0] aspect-[16/10] bg-[#1a2e20]">
-            <img
-              src="/real_assets/sat_map_full.jpg"
-              alt="Field Intelligence Satellite Map"
-              className="w-full h-full object-cover"
-            />
+          <div className="liquid-glass-dark-hud p-2 rounded-[24px]">
+            <div className="relative rounded-[16px] overflow-hidden aspect-[16/10] bg-[#1a2e20]">
+              <img
+                src="/real_assets/sat_map_full.jpg"
+                alt="Field Intelligence Satellite Map"
+                className="w-full h-full object-cover"
+              />
+            </div>
           </div>
         </div>
 
         {/* Recent Detections List (3 Cols) */}
-        <div className="lg:col-span-3 rounded-xl bg-[#ffffff] border border-[#e2e8f0] p-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-[#0f172a]">Recent Detections</span>
+        <div className="lg:col-span-3 liquid-glass-panel p-6 flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-[14px] font-semibold text-[#1d1d1f] tracking-[-0.02em]">
+              Recent Detections
+            </span>
             <button
               onClick={() => navigate('/history')}
-              className="text-xs text-emerald-600 hover:text-emerald-700 font-semibold flex items-center gap-0.5"
+              className="text-xs text-[#0066cc] hover:underline font-medium flex items-center gap-0.5"
             >
               <span>View All</span>
-              <ArrowUpRight className="w-3 h-3" />
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          {/* Detections List with Real Thumbnails */}
-          <div className="space-y-2 overflow-y-auto max-h-[260px] pr-1">
-            {/* Item 1 */}
-            <div className="p-2 rounded-lg bg-[#ffffff] border border-[#eef2f7] flex items-center justify-between hover:bg-[#e2e8f0] transition-colors">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg overflow-hidden border border-[#cbd5e1] shrink-0">
-                  <img
-                    src="/real_assets/thumb_parthenium_1.jpg"
-                    alt="Parthenium Weed"
-                    className="w-full h-full object-cover"
-                  />
+          <div className="space-y-2 overflow-y-auto max-h-[268px] pr-0.5">
+            {[
+              { img: '/real_assets/thumb_parthenium_1.jpg', name: 'Parthenium Weed', time: '2m ago', conf: '97.2%', warn: false },
+              { img: '/real_assets/thumb_rice_1.jpg', name: 'Rice Plant', time: '3m ago', conf: '99.1%', warn: false },
+              { img: '/real_assets/thumb_sedge.jpg', name: 'Sedge Weed', time: '5m ago', conf: '94.8%', warn: true },
+              { img: '/real_assets/thumb_parthenium_2.jpg', name: 'Parthenium Weed', time: '7m ago', conf: '96.1%', warn: false },
+            ].map((item, idx) => (
+              <div
+                key={idx}
+                className="p-2.5 rounded-2xl bg-white/60 hover:bg-white/85 backdrop-blur-md border border-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] flex items-center justify-between transition-all"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-xl overflow-hidden border border-white shrink-0">
+                    <img src={item.img} alt={item.name} className="w-full h-full object-cover" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-xs font-semibold text-[#1d1d1f] block truncate">{item.name}</span>
+                    <span className="text-[10.5px] text-[#1d1d1f]/60">{item.time}</span>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-xs font-semibold text-[#0f172a] block">
-                    Parthenium Weed
-                  </span>
-                  <span className="text-[10px] text-[#64748b]">2m ago</span>
-                </div>
+                <span
+                  className={`text-xs font-semibold font-mono tabular-nums rounded-full px-2.5 py-0.5 ${
+                    item.warn ? 'text-amber-800 bg-amber-500/12' : 'text-emerald-700 bg-emerald-500/12'
+                  }`}
+                >
+                  {item.conf}
+                </span>
               </div>
-              <span className="text-xs font-bold font-mono text-emerald-600">97.2%</span>
-            </div>
-
-            {/* Item 2 */}
-            <div className="p-2 rounded-lg bg-[#ffffff] border border-[#eef2f7] flex items-center justify-between hover:bg-[#e2e8f0] transition-colors">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg overflow-hidden border border-[#cbd5e1] shrink-0">
-                  <img
-                    src="/real_assets/thumb_rice_1.jpg"
-                    alt="Rice Plant"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div>
-                  <span className="text-xs font-semibold text-[#0f172a] block">Rice Plant</span>
-                  <span className="text-[10px] text-[#64748b]">3m ago</span>
-                </div>
-              </div>
-              <span className="text-xs font-bold font-mono text-emerald-600">99.1%</span>
-            </div>
-
-            {/* Item 3 */}
-            <div className="p-2 rounded-lg bg-[#ffffff] border border-[#eef2f7] flex items-center justify-between hover:bg-[#e2e8f0] transition-colors">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg overflow-hidden border border-[#cbd5e1] shrink-0">
-                  <img
-                    src="/real_assets/thumb_sedge.jpg"
-                    alt="Sedge Weed"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div>
-                  <span className="text-xs font-semibold text-[#0f172a] block">Sedge Weed</span>
-                  <span className="text-[10px] text-[#64748b]">5m ago</span>
-                </div>
-              </div>
-              <span className="text-xs font-bold font-mono text-amber-600">94.8%</span>
-            </div>
-
-            {/* Item 4 */}
-            <div className="p-2 rounded-lg bg-[#ffffff] border border-[#eef2f7] flex items-center justify-between hover:bg-[#e2e8f0] transition-colors">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg overflow-hidden border border-[#cbd5e1] shrink-0">
-                  <img
-                    src="/real_assets/thumb_parthenium_2.jpg"
-                    alt="Parthenium Weed"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div>
-                  <span className="text-xs font-semibold text-[#0f172a] block">
-                    Parthenium Weed
-                  </span>
-                  <span className="text-[10px] text-[#64748b]">7m ago</span>
-                </div>
-              </div>
-              <span className="text-xs font-bold font-mono text-emerald-600">96.1%</span>
-            </div>
-
-            {/* Item 5 */}
-            <div className="p-2 rounded-lg bg-[#ffffff] border border-[#eef2f7] flex items-center justify-between hover:bg-[#e2e8f0] transition-colors">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg bg-emerald-50 border border-emerald-200 overflow-hidden flex items-center justify-center shrink-0">
-                  <svg className="w-5 h-5 text-emerald-700" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2C6.5 2 2 6.5 2 12c0 3.5 1.8 6.6 4.6 8.4-.2-1.3-.2-2.7.1-4.1.7-3.4 3.1-6.1 6.3-7.3 1.3-.5 2.7-.7 4.1-.7-1.4 1.4-2.5 3-3.2 4.8-.8 2-1 4.2-.6 6.3.9.4 1.9.6 2.9.6 5.5 0 10-4.5 10-10C26 6.5 17.5 2 12 2z" />
-                  </svg>
-                </div>
-                <div>
-                  <span className="text-xs font-semibold text-[#0f172a] block">Rice Plant</span>
-                  <span className="text-[10px] text-[#64748b]">9m ago</span>
-                </div>
-              </div>
-              <span className="text-xs font-bold font-mono text-emerald-600">98.7%</span>
-            </div>
+            ))}
           </div>
         </div>
       </div>
 
       {/* 4. Bottom Row: Analytics Overview | Model Performance | Dataset Overview */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Analytics Overview Spline Chart (5 Cols) */}
-        <div className="lg:col-span-5 rounded-xl bg-[#ffffff] border border-[#e2e8f0] p-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-[#0f172a]">Analytics Overview</span>
-            </div>
+        <div className="lg:col-span-5 liquid-glass-panel p-6 flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
+            <span className="text-[14px] font-semibold text-[#1d1d1f] tracking-[-0.02em]">
+              Analytics Overview
+            </span>
 
             <div className="flex items-center gap-3">
-              {/* Legend */}
               <div className="flex items-center gap-3 text-[11px]">
-                <span className="flex items-center gap-1.5 text-[#334155]">
-                  <span className="w-2 h-2 rounded-full bg-red-500" />
+                <span className="flex items-center gap-1.5 text-[#1d1d1f]/60">
+                  <span className="w-2 h-2 rounded-full bg-[#FF3B30]" />
                   Weeds
                 </span>
-                <span className="flex items-center gap-1.5 text-[#334155]">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                <span className="flex items-center gap-1.5 text-[#1d1d1f]/60">
+                  <span className="w-2 h-2 rounded-full bg-[#00A86B]" />
                   Healthy Crop
                 </span>
               </div>
 
-              {/* Timeframe Switcher: 1D | 7D | 30D */}
-              <div className="flex rounded-lg bg-[#f1f5f9] p-0.5 border border-[#e2e8f0] text-[10px] font-semibold">
+              <div className="flex rounded-full bg-white/50 backdrop-blur-xl border border-white/80 p-1 text-[11px] font-medium shadow-[inset_0_1px_1px_rgba(255,255,255,0.85)]">
                 {(['1D', '7D', '30D'] as const).map((r) => (
                   <button
                     key={r}
                     onClick={() => setAnalyticsRange(r)}
-                    className={`px-2 py-0.5 rounded transition-colors ${
+                    className={`px-2.5 py-0.5 rounded-full transition-all tabular-nums ${
                       analyticsRange === r
-                        ? 'bg-[#d1fae5] text-[#0f172a]'
-                        : 'text-[#64748b] hover:text-[#475569]'
+                        ? 'bg-white text-[#0066cc] font-semibold shadow-sm'
+                        : 'text-[#1d1d1f]/60 hover:text-[#1d1d1f]'
                     }`}
                   >
                     {r}
@@ -566,54 +495,56 @@ export const OverviewPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Spline Area Chart */}
           <div className="h-44 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={weeklyData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
                 <defs>
                   <linearGradient id="cropGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#059669" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#059669" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#00A86B" stopOpacity={0.28} />
+                    <stop offset="95%" stopColor="#00A86B" stopOpacity={0.0} />
                   </linearGradient>
                   <linearGradient id="weedGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#EF4444" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="#EF4444" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#FF3B30" stopOpacity={0.22} />
+                    <stop offset="95%" stopColor="#FF3B30" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
-                <XAxis dataKey="day" stroke="#94a3b8" fontSize={10} tickLine={false} />
+                <XAxis dataKey="day" stroke="#86868B" fontSize={10} tickLine={false} axisLine={false} />
                 <YAxis
-                  stroke="#94a3b8"
+                  stroke="#86868B"
                   fontSize={10}
                   tickLine={false}
+                  axisLine={false}
                   domain={[0, 50]}
                   ticks={[0, 25, 50]}
                   tickFormatter={(val) => `${val}k`}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#f8fafc',
-                    border: '1px solid #cbd5e1',
-                    borderRadius: '0.5rem',
+                    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+                    backdropFilter: 'blur(16px)',
+                    border: '1px solid rgba(255,255,255,0.85)',
+                    borderRadius: '16px',
+                    boxShadow: '0 8px 24px rgba(0,0,0,0.1)',
                     fontSize: '11px',
                   }}
                 />
                 <Area
                   type="monotone"
                   dataKey="crop"
-                  stroke="#059669"
-                  strokeWidth={2}
+                  stroke="#00A86B"
+                  strokeWidth={2.2}
                   fillOpacity={1}
                   fill="url(#cropGrad)"
-                  dot={{ r: 3, fill: '#059669' }}
+                  dot={{ r: 3, fill: '#00A86B' }}
                 />
                 <Area
                   type="monotone"
                   dataKey="weeds"
-                  stroke="#EF4444"
-                  strokeWidth={2}
+                  stroke="#FF3B30"
+                  strokeWidth={2.2}
                   fillOpacity={1}
                   fill="url(#weedGrad)"
-                  dot={{ r: 3, fill: '#EF4444' }}
+                  dot={{ r: 3, fill: '#FF3B30' }}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -621,27 +552,28 @@ export const OverviewPage: React.FC = () => {
         </div>
 
         {/* Model Performance (4 Cols) */}
-        <div className="lg:col-span-4 rounded-xl bg-[#ffffff] border border-[#e2e8f0] p-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-[#0f172a]">Model Performance</span>
+        <div className="lg:col-span-4 liquid-glass-panel p-6 flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-[14px] font-semibold text-[#1d1d1f] tracking-[-0.02em]">
+              Model Performance
+            </span>
             <button
               onClick={() => navigate('/model')}
-              className="text-xs text-emerald-600 hover:text-emerald-700 font-semibold flex items-center gap-0.5"
+              className="text-xs text-[#0066cc] hover:underline font-medium flex items-center gap-0.5"
             >
               <span>View Details</span>
-              <ArrowUpRight className="w-3 h-3" />
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="flex items-center gap-4 my-auto">
-            {/* Donut Gauge Ring: 96.8% */}
+          <div className="flex items-center gap-5 my-auto">
             <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
                 <circle
                   cx="50"
                   cy="50"
                   r="40"
-                  stroke="#e2e8f0"
+                  stroke="rgba(29,29,31,0.1)"
                   strokeWidth="8"
                   fill="transparent"
                 />
@@ -649,7 +581,7 @@ export const OverviewPage: React.FC = () => {
                   cx="50"
                   cy="50"
                   r="40"
-                  stroke="#059669"
+                  stroke="#00A86B"
                   strokeWidth="8"
                   strokeDasharray="251.2"
                   strokeDashoffset="8"
@@ -658,58 +590,55 @@ export const OverviewPage: React.FC = () => {
                 />
               </svg>
               <div className="absolute flex flex-col items-center">
-                <span className="text-sm font-bold text-[#0f172a]">96.8%</span>
-                <span className="text-[9px] text-[#64748b]">mAP@50</span>
+                <span className="text-[15px] font-semibold text-[#1d1d1f] tabular-nums">96.8%</span>
+                <span className="text-[9.5px] text-[#1d1d1f]/60">mAP@50</span>
               </div>
             </div>
 
-            {/* Metrics List */}
-            <div className="flex-1 space-y-1 text-xs">
-              <div className="flex justify-between py-0.5 border-b border-[#e2e8f0]">
-                <span className="text-[#475569]">Precision</span>
-                <span className="font-semibold text-[#0f172a] font-mono">97.1%</span>
+            <div className="flex-1 space-y-1.5 text-xs">
+              <div className="flex justify-between py-1 border-b border-white/60">
+                <span className="text-[#1d1d1f]/60">Precision</span>
+                <span className="font-semibold text-[#1d1d1f] font-mono tabular-nums">97.1%</span>
               </div>
-              <div className="flex justify-between py-0.5 border-b border-[#e2e8f0]">
-                <span className="text-[#475569]">Recall</span>
-                <span className="font-semibold text-[#0f172a] font-mono">96.5%</span>
+              <div className="flex justify-between py-1 border-b border-white/60">
+                <span className="text-[#1d1d1f]/60">Recall</span>
+                <span className="font-semibold text-[#1d1d1f] font-mono tabular-nums">96.5%</span>
               </div>
-              <div className="flex justify-between py-0.5 border-b border-[#e2e8f0]">
-                <span className="text-[#475569]">mAP@50-95</span>
-                <span className="font-semibold text-[#0f172a] font-mono">93.7%</span>
+              <div className="flex justify-between py-1 border-b border-white/60">
+                <span className="text-[#1d1d1f]/60">mAP@50-95</span>
+                <span className="font-semibold text-[#1d1d1f] font-mono tabular-nums">93.7%</span>
               </div>
-              <div className="flex justify-between py-0.5">
-                <span className="text-[#475569]">Inference Time</span>
-                <span className="font-semibold text-emerald-600 font-mono">24ms</span>
+              <div className="flex justify-between py-1">
+                <span className="text-[#1d1d1f]/60">Inference Time</span>
+                <span className="font-semibold text-[#00A86B] font-mono tabular-nums">24ms</span>
               </div>
             </div>
           </div>
 
-          {/* Mini Sparkline */}
           <div className="flex justify-end pt-2">
-            <Sparkline points="M 0 18 Q 20 20 40 12 T 80 4" color="#059669" />
+            <Sparkline points="M 0 18 Q 20 20 40 12 T 80 4" color="#00A86B" />
           </div>
         </div>
 
         {/* Dataset Overview (3 Cols) */}
-        <div className="lg:col-span-3 rounded-xl bg-[#ffffff] border border-[#e2e8f0] p-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-[#0f172a] flex items-center gap-1.5">
-              <Database className="w-3.5 h-3.5 text-emerald-600" />
+        <div className="lg:col-span-3 liquid-glass-panel p-6 flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-[14px] font-semibold text-[#1d1d1f] tracking-[-0.02em] flex items-center gap-1.5">
+              <Database className="w-4 h-4 text-[#0066cc]" />
               Dataset Overview
             </span>
             <button
               onClick={() => navigate('/batch')}
-              className="text-xs text-[#475569] hover:text-[#0f172a] flex items-center gap-0.5"
+              className="text-xs text-[#0066cc] hover:underline font-medium flex items-center gap-0.5"
             >
-              <span>View Datasets</span>
-              <ArrowUpRight className="w-3 h-3" />
+              <span>Datasets</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="my-auto space-y-3">
-            <div className="flex items-center gap-3">
-              {/* Healthy Green Rice Crop Thumbnail */}
-              <div className="w-14 h-14 rounded-lg bg-emerald-100 border border-emerald-200 overflow-hidden flex items-center justify-center shrink-0">
+          <div className="my-auto space-y-4">
+            <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-white/60 border border-white/80">
+              <div className="w-12 h-12 rounded-xl overflow-hidden border border-white flex items-center justify-center shrink-0">
                 <img
                   src="/real_assets/dataset_cover.jpg"
                   alt="Rice weed dataset"
@@ -718,27 +647,27 @@ export const OverviewPage: React.FC = () => {
               </div>
 
               <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between mb-0.5">
-                  <span className="text-xs font-bold text-[#0f172a] truncate">
-                    RiceGuard-50K-Mega
+                <div className="flex items-center justify-between gap-1.5 mb-0.5">
+                  <span className="text-xs font-semibold text-[#1d1d1f] truncate">
+                    RiceGuard-50K
                   </span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] bg-emerald-50 text-emerald-600 border border-emerald-200 font-semibold">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/12 text-emerald-700 font-medium">
                     Active
                   </span>
                 </div>
-                <span className="text-[11px] text-[#475569] block font-mono">
-                  50.0K Images — 100% Complete
+                <span className="text-[11px] text-[#1d1d1f]/60 block font-mono tabular-nums">
+                  50.0K Images
                 </span>
               </div>
             </div>
 
-            {/* Progress Bar */}
-            <div className="space-y-1">
-              <div className="flex justify-end text-[10px] text-emerald-600 font-mono">
-                <span>100% Complete</span>
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-[11px] font-mono tabular-nums">
+                <span className="text-[#1d1d1f]/60">Corpus Integrity</span>
+                <span className="text-[#00A86B] font-semibold">100%</span>
               </div>
-              <div className="w-full bg-[#e2e8f0] rounded-full h-2 overflow-hidden">
-                <div className="bg-emerald-500 h-full rounded-full" style={{ width: '100%' }} />
+              <div className="w-full bg-black/[0.08] rounded-full h-2 overflow-hidden">
+                <div className="bg-[#00A86B] h-full rounded-full" style={{ width: '100%' }} />
               </div>
             </div>
           </div>

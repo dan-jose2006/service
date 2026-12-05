@@ -3,13 +3,9 @@ import {
   Layers,
   Upload,
   CheckCircle2,
-  AlertCircle,
-  Clock,
   Sparkles,
-  Download,
   Trash2,
   FileImage,
-  RefreshCw,
   FolderArchive,
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/Card';
@@ -77,7 +73,6 @@ export const BatchPage: React.FC<BatchPageProps> = ({ mode = 'batch' }) => {
       const res = await api.analyzeBatch(filesToUpload, batchName);
       setCompletedBatch(res);
 
-      // Update queue statuses
       setQueue((prev) =>
         prev.map((item, idx) => ({
           ...item,
@@ -92,7 +87,6 @@ export const BatchPage: React.FC<BatchPageProps> = ({ mode = 'batch' }) => {
     }
   };
 
-  // Add 3 realistic synthetic paddy + weed test files to queue
   const generateSampleBatch = () => {
     const files: File[] = [];
     ['Quad_A', 'Quad_B', 'Quad_C'].forEach((name, idx) => {
@@ -103,7 +97,6 @@ export const BatchPage: React.FC<BatchPageProps> = ({ mode = 'batch' }) => {
       if (ctx) {
         ctx.fillStyle = '#29211a';
         ctx.fillRect(0, 0, 640, 480);
-        // Dark green rice crop rows
         ctx.fillStyle = '#1f7a38';
         for (let x = 55; x < 600; x += 110) {
           for (let y = 55; y < 440; y += 95) {
@@ -112,7 +105,6 @@ export const BatchPage: React.FC<BatchPageProps> = ({ mode = 'batch' }) => {
             ctx.fill();
           }
         }
-        // Yellow-green inter-row weed patches
         ctx.fillStyle = '#84cc16';
         ctx.beginPath();
         ctx.arc(160 + idx * 40, 180, 34, 0, Math.PI * 2);
@@ -140,18 +132,19 @@ export const BatchPage: React.FC<BatchPageProps> = ({ mode = 'batch' }) => {
   const progressPercent = queue.length > 0 ? Math.round((completedCount / queue.length) * 100) : 0;
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
+    <div className="max-w-7xl mx-auto space-y-6 pb-8">
       {/* Top Banner Notice */}
-      <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
-            <Layers className="w-4 h-4" />
+      <div className="liquid-glass-panel p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-[14px] bg-emerald-500/12 border border-white/80 flex items-center justify-center text-[#00A86B] shrink-0">
+            <Layers className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-xs font-bold text-emerald-700 tracking-wide">
-              PRODUCTION BATCH SURVEY & DATASET PIPELINE — YOLOv8s (50,000-IMAGE CORPUS)
+            <h4 className="text-[13.5px] font-semibold text-[#1d1d1f] tracking-[-0.025em] flex items-center gap-2 flex-wrap">
+              Production Batch Survey &amp; Dataset Pipeline
+              <Badge variant="emerald" size="sm">YOLOv8s · 50K Corpus</Badge>
             </h4>
-            <p className="text-[11px] text-emerald-700 leading-relaxed">
+            <p className="text-xs text-[#1d1d1f]/60 leading-relaxed mt-0.5">
               Queue multiple drone or ground survey images. Each image runs through the fast single-pass
               ONNX + ExG hybrid pipeline (&lt;350ms/image), persisting individual detections and batch metrics.
             </p>
@@ -164,21 +157,21 @@ export const BatchPage: React.FC<BatchPageProps> = ({ mode = 'batch' }) => {
         </div>
       </div>
 
-      {/* 50,000-Image Dataset Breakdown Card (Dataset Management View) */}
+      {/* 50,000-Image Dataset Breakdown Card */}
       {mode === 'datasets' && (
         <Card>
           <CardHeader>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <CardTitle className="flex items-center gap-2">
-                  <FolderArchive className="w-4 h-4 text-emerald-600" />
+                  <FolderArchive className="w-4 h-4 text-[#00A86B]" />
                   50,000-Image Corpus Breakdown (RiceGuard-50K-Mega)
                 </CardTitle>
                 <CardDescription>
-                  6 integrated agricultural & UAV repositories unified across 12 botanical classes
+                  6 integrated agricultural &amp; UAV repositories unified across 12 botanical classes
                 </CardDescription>
               </div>
-              <div className="flex items-center gap-2 font-mono text-xs">
+              <div className="flex items-center gap-2 font-mono tabular-nums text-xs">
                 <Badge variant="emerald" size="sm">45,337 Train</Badge>
                 <Badge variant="blue" size="sm">4,663 Val</Badge>
               </div>
@@ -189,13 +182,13 @@ export const BatchPage: React.FC<BatchPageProps> = ({ mode = 'batch' }) => {
               {DATASET_REPOSITORIES.map((repo) => (
                 <div
                   key={repo.name}
-                  className="p-3.5 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] space-y-1.5"
+                  className="p-4 rounded-2xl bg-[#F5F5F7]/80 hover:bg-[#F5F5F7] transition-colors space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[#0f172a]">{repo.name}</span>
+                    <span className="text-xs font-semibold text-[#1D1D1F]">{repo.name}</span>
                     <Badge variant="neutral" size="sm">{repo.role}</Badge>
                   </div>
-                  <p className="text-[11px] text-[#475569] leading-relaxed">{repo.focus}</p>
+                  <p className="text-[11px] text-[#86868B] leading-relaxed">{repo.focus}</p>
                 </div>
               ))}
             </div>
@@ -212,7 +205,7 @@ export const BatchPage: React.FC<BatchPageProps> = ({ mode = 'batch' }) => {
                 <div>
                   <CardTitle>Batch Survey Queue</CardTitle>
                   <CardDescription>
-                    {queue.length} files queued for automated weed identification
+                    <span className="font-mono tabular-nums">{queue.length}</span> files queued for automated weed identification
                   </CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
@@ -221,7 +214,7 @@ export const BatchPage: React.FC<BatchPageProps> = ({ mode = 'batch' }) => {
                     value={batchName}
                     onChange={(e) => setBatchName(e.target.value)}
                     placeholder="Batch Name"
-                    className="px-3 py-1.5 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] text-xs text-[#0f172a] focus:outline-none focus:border-emerald-500 w-48"
+                    className="px-3.5 py-1.5 rounded-full bg-[#F5F5F7] border border-black/[0.06] text-xs text-[#1D1D1F] focus:outline-none focus:bg-white focus:border-[#00A86B]/50 w-48 transition-all"
                   />
                   <Button
                     size="sm"
@@ -236,41 +229,39 @@ export const BatchPage: React.FC<BatchPageProps> = ({ mode = 'batch' }) => {
             </CardHeader>
 
             <CardContent>
-              {/* Progress Bar if processing or completed */}
               {queue.length > 0 && (
-                <div className="mb-4 p-3 rounded-lg bg-[#f8fafc] border border-[#e2e8f0]">
-                  <div className="flex justify-between text-xs mb-1.5 font-medium">
-                    <span className="text-[#475569]">Processing Progress</span>
-                    <span className="text-emerald-600 font-mono">
+                <div className="mb-4 p-4 rounded-2xl bg-[#F5F5F7]/80">
+                  <div className="flex justify-between text-xs mb-2 font-medium">
+                    <span className="text-[#86868B]">Processing Progress</span>
+                    <span className="text-[#00A86B] font-mono tabular-nums">
                       {completedCount} / {queue.length} ({progressPercent}%)
                     </span>
                   </div>
-                  <div className="w-full bg-[#f1f5f9] rounded-full h-2 overflow-hidden">
+                  <div className="w-full bg-[#E5E5EA] rounded-full h-2 overflow-hidden">
                     <div
-                      className="bg-emerald-500 h-full transition-all duration-300 rounded-full"
+                      className="bg-[#00A86B] h-full transition-all duration-300 rounded-full"
                       style={{ width: `${progressPercent}%` }}
                     />
                   </div>
                 </div>
               )}
 
-              {/* Queue List */}
               {queue.length > 0 ? (
-                <div className="divide-y divide-[#e2e8f0] border border-[#e2e8f0] rounded-lg overflow-hidden max-h-[460px] overflow-y-auto">
+                <div className="space-y-2 max-h-[460px] overflow-y-auto pr-0.5">
                   {queue.map((item) => (
                     <div
                       key={item.id}
-                      className="p-3.5 flex items-center justify-between hover:bg-[#f8fafc] transition-colors"
+                      className="p-3.5 rounded-2xl bg-[#F5F5F7]/75 hover:bg-[#F5F5F7] flex items-center justify-between transition-colors"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] flex items-center justify-center shrink-0">
-                          <FileImage className="w-4 h-4 text-emerald-600" />
+                        <div className="w-9 h-9 rounded-xl bg-white border border-black/[0.06] flex items-center justify-center shrink-0">
+                          <FileImage className="w-4 h-4 text-[#00A86B]" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-[#0f172a] truncate">
+                          <p className="text-xs font-semibold text-[#1D1D1F] truncate">
                             {item.file.name}
                           </p>
-                          <span className="text-[11px] text-[#64748b]">
+                          <span className="text-[11px] text-[#86868B] font-mono tabular-nums">
                             {(item.file.size / (1024 * 1024)).toFixed(2)} MB
                           </span>
                         </div>
@@ -278,28 +269,22 @@ export const BatchPage: React.FC<BatchPageProps> = ({ mode = 'batch' }) => {
 
                       <div className="flex items-center gap-3 shrink-0">
                         {item.status === 'queued' && (
-                          <Badge variant="neutral" size="sm">
-                            Queued
-                          </Badge>
+                          <Badge variant="neutral" size="sm">Queued</Badge>
                         )}
                         {item.status === 'processing' && (
-                          <Badge variant="amber" size="sm" className="animate-pulse">
-                            Processing
-                          </Badge>
+                          <Badge variant="amber" size="sm" className="animate-pulse">Processing</Badge>
                         )}
                         {item.status === 'completed' && item.result && (
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-amber-600">
+                            <span className="text-xs font-semibold text-amber-700 font-mono tabular-nums">
                               {item.result.weed_detections} weeds
                             </span>
-                            <Badge variant="emerald" size="sm">
-                              Done
-                            </Badge>
+                            <Badge variant="emerald" size="sm">Done</Badge>
                           </div>
                         )}
                         <button
                           onClick={() => removeQueueItem(item.id)}
-                          className="p-1.5 rounded-lg text-[#64748b] hover:text-red-600 hover:bg-[#f1f5f9] transition-colors"
+                          className="w-8 h-8 rounded-full flex items-center justify-center text-[#86868B] hover:text-[#FF3B30] hover:bg-red-500/10 transition-colors"
                           title="Remove file"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -311,13 +296,15 @@ export const BatchPage: React.FC<BatchPageProps> = ({ mode = 'batch' }) => {
               ) : (
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex flex-col items-center justify-center p-12 border-2 border-dashed border-[#cbd5e1] hover:border-emerald-500/60 rounded-xl bg-[#ffffff]/60 hover:bg-[#f1f5f9]/70 transition-all cursor-pointer group min-h-[300px]"
+                  className="flex flex-col items-center justify-center p-12 border-2 border-dashed border-black/[0.12] hover:border-[#00A86B]/50 rounded-[20px] bg-[#F5F5F7]/70 hover:bg-[#F5F5F7] transition-all cursor-pointer group min-h-[300px]"
                 >
-                  <FolderArchive className="w-12 h-12 text-emerald-600 mb-3 group-hover:scale-105 transition-transform" />
-                  <h4 className="text-sm font-semibold text-[#0f172a] mb-1">
+                  <div className="w-16 h-16 rounded-[18px] bg-emerald-500/10 flex items-center justify-center text-[#00A86B] mb-4 group-hover:scale-105 transition-transform">
+                    <FolderArchive className="w-7 h-7" />
+                  </div>
+                  <h4 className="text-[15px] font-semibold text-[#1D1D1F] tracking-[-0.02em] mb-1">
                     Select Multiple Field Survey Photos
                   </h4>
-                  <p className="text-xs text-[#475569] max-w-sm text-center mb-4">
+                  <p className="text-xs text-[#86868B] max-w-sm text-center mb-5 leading-relaxed">
                     Upload aerial drone surveys or field walk photos for automated sequential batch evaluation.
                   </p>
                   <Button size="sm" variant="secondary">
@@ -336,8 +323,7 @@ export const BatchPage: React.FC<BatchPageProps> = ({ mode = 'batch' }) => {
               />
             </CardContent>
 
-            {/* Bottom Actions */}
-            <div className="p-4 border-t border-[#e2e8f0] bg-[#f8fafc]/50 flex items-center justify-between">
+            <div className="px-6 py-4 border-t border-black/[0.05] bg-[#F5F5F7]/70 flex items-center justify-between">
               <Button
                 variant="outline"
                 size="sm"
@@ -361,7 +347,7 @@ export const BatchPage: React.FC<BatchPageProps> = ({ mode = 'batch' }) => {
         </div>
 
         {/* Right Column: Batch Summary & Analytics (4 Cols) */}
-        <div className="lg:col-span-4 space-y-4">
+        <div className="lg:col-span-4 space-y-5">
           <Card>
             <CardHeader>
               <CardTitle>Batch Analysis Summary</CardTitle>
@@ -369,39 +355,45 @@ export const BatchPage: React.FC<BatchPageProps> = ({ mode = 'batch' }) => {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-3 text-center">
-                <div className="p-3 rounded-lg bg-[#f8fafc] border border-[#e2e8f0]">
-                  <span className="text-[10px] text-[#475569] uppercase">Completed</span>
-                  <p className="text-xl font-bold text-emerald-600">{completedCount}</p>
+                <div className="p-3.5 rounded-2xl bg-emerald-500/10">
+                  <span className="text-[10.5px] text-emerald-700 uppercase font-semibold tracking-wider">
+                    Completed
+                  </span>
+                  <p className="text-2xl font-semibold text-[#00A86B] font-mono tabular-nums mt-0.5">
+                    {completedCount}
+                  </p>
                 </div>
-                <div className="p-3 rounded-lg bg-[#f8fafc] border border-[#e2e8f0]">
-                  <span className="text-[10px] text-[#475569] uppercase">Remaining</span>
-                  <p className="text-xl font-bold text-[#0f172a]">
+                <div className="p-3.5 rounded-2xl bg-[#F5F5F7]">
+                  <span className="text-[10.5px] text-[#86868B] uppercase font-semibold tracking-wider">
+                    Remaining
+                  </span>
+                  <p className="text-2xl font-semibold text-[#1D1D1F] font-mono tabular-nums mt-0.5">
                     {queue.length - completedCount}
                   </p>
                 </div>
               </div>
 
               {completedBatch && (
-                <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
-                  <div className="flex items-center gap-2 text-emerald-600 font-semibold text-xs">
+                <div className="p-4 rounded-2xl bg-emerald-500/10 space-y-2">
+                  <div className="flex items-center gap-2 text-[#00A86B] font-semibold text-xs">
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Batch Completed Successfully</span>
                   </div>
-                  <p className="text-[11px] text-[#475569] leading-relaxed">
+                  <p className="text-[11px] text-[#86868B] leading-relaxed">
                     All {completedBatch.total_files} images processed and stored in database. You can
                     review individual detection records in Detection History.
                   </p>
                 </div>
               )}
 
-              <div className="p-3 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] text-xs space-y-2">
-                <div className="flex justify-between text-[#475569]">
-                  <span>Execution Strategy:</span>
-                  <span className="font-medium text-[#0f172a]">Sequential Asynchronous</span>
+              <div className="p-3.5 rounded-2xl bg-[#F5F5F7]/80 text-xs space-y-2">
+                <div className="flex justify-between text-[#86868B]">
+                  <span>Execution Strategy</span>
+                  <span className="font-medium text-[#1D1D1F]">Sequential Asynchronous</span>
                 </div>
-                <div className="flex justify-between text-[#475569]">
-                  <span>Thread Safety:</span>
-                  <span className="font-medium text-emerald-600">Isolated Sessions</span>
+                <div className="flex justify-between text-[#86868B]">
+                  <span>Thread Safety</span>
+                  <span className="font-medium text-[#00A86B]">Isolated Sessions</span>
                 </div>
               </div>
             </CardContent>
@@ -411,4 +403,3 @@ export const BatchPage: React.FC<BatchPageProps> = ({ mode = 'batch' }) => {
     </div>
   );
 };
-

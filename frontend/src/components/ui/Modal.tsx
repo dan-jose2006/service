@@ -40,40 +40,36 @@ export const Modal: React.FC<ModalProps> = ({
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
-          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm"
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 bg-black/30 backdrop-blur-md"
             onClick={onClose}
           />
 
-          {/* Dialog Container */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
-            className={`relative w-full ${maxWidthStyles[maxWidth]} bg-white border border-slate-200 rounded-xl shadow-[0_24px_60px_-24px_rgba(15,23,42,0.35)] z-10 overflow-hidden`}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className={`relative w-full ${maxWidthStyles[maxWidth]} liquid-glass-panel rounded-[28px] shadow-[0_28px_80px_rgba(0,0,0,0.22)] z-10 overflow-hidden`}
           >
-            {/* Header */}
-            <div className="flex items-center justify-between p-5 border-b border-slate-200/70">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-white/60">
               <div>
-                <h3 className="text-base font-semibold text-slate-900 tracking-tight">{title}</h3>
-                {description && <p className="text-xs text-slate-500 mt-0.5">{description}</p>}
+                <h3 className="text-[16px] font-semibold text-[#1d1d1f] tracking-[-0.025em]">{title}</h3>
+                {description && <p className="text-xs text-[#1d1d1f]/60 mt-0.5">{description}</p>}
               </div>
               <button
                 onClick={onClose}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                className="w-8 h-8 rounded-full flex items-center justify-center liquid-glass-pill text-[#1d1d1f]/60 hover:text-[#1d1d1f]"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Content */}
-            <div className="p-5 max-h-[80vh] overflow-y-auto">{children}</div>
+            <div className="p-6 max-h-[80vh] overflow-y-auto">{children}</div>
           </motion.div>
         </div>
       )}

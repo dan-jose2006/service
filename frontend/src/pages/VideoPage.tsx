@@ -100,7 +100,6 @@ export const VideoPage: React.FC = () => {
     [showOverlay, videoResult, syncFramePanelFromTime]
   );
 
-  // 60 FPS requestAnimationFrame overlay loop while video is playing
   useEffect(() => {
     if (!videoPreview) return;
     let rafId = 0;
@@ -123,7 +122,6 @@ export const VideoPage: React.FC = () => {
     };
   }, [isPlaying, videoPreview, showOverlay, videoResult, renderCurrentOverlay]);
 
-  // Redraw overlay on window resize
   useEffect(() => {
     const onResize = () => renderCurrentOverlay(false);
     window.addEventListener('resize', onResize);
@@ -179,7 +177,6 @@ export const VideoPage: React.FC = () => {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  // Active detections shown in right-hand Frame Detections card
   const displayedDetections: TrackedDetection[] = selectedFrame
     ? selectedFrame.detections || []
     : liveDetections;
@@ -189,18 +186,19 @@ export const VideoPage: React.FC = () => {
   const displayedTimestamp = selectedFrame ? selectedFrame.timestamp_sec : liveTimestamp;
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
+    <div className="max-w-7xl mx-auto space-y-6 pb-8">
       {/* Notice Banner */}
-      <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
-            <Film className="w-4 h-4" />
+      <div className="liquid-glass-panel p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-[14px] bg-emerald-500/12 border border-white/80 flex items-center justify-center text-[#00A86B] shrink-0 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.9)]">
+            <Film className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-xs font-bold text-emerald-700 tracking-wide">
-              AERIAL UAV VIDEO TELEMETRY — PRODUCTION YOLOv8s ENGINE ACTIVE
+            <h4 className="text-[13.5px] font-semibold text-[#1d1d1f] tracking-[-0.025em] flex items-center gap-2 flex-wrap">
+              Aerial UAV Video Telemetry
+              <Badge variant="emerald" size="sm">YOLOv8s Engine Active</Badge>
             </h4>
-            <p className="text-[11px] text-emerald-700 leading-relaxed">
+            <p className="text-xs text-[#1d1d1f]/60 leading-relaxed mt-0.5">
               Real-time 60 FPS bounding-box HUD tracks weeds &amp; rice rows directly over the playing drone
               video, synced with backend YOLOv8s ONNX + ExG keyframe detections.
             </p>
@@ -210,14 +208,14 @@ export const VideoPage: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Video Player & Live Canvas Overlay (8 Cols) */}
-        <div className="lg:col-span-8 space-y-4">
+        <div className="lg:col-span-8 space-y-5">
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <CardTitle>Video Survey Workspace</CardTitle>
                 <div className="flex items-center gap-2">
                   {videoResult && (
-                    <Badge variant="emerald" size="sm">
+                    <Badge variant="emerald" size="sm" className="font-mono tabular-nums">
                       {videoResult.total_weed_detections} weeds across {videoResult.scanned_frames_count} frames
                     </Badge>
                   )}
@@ -239,13 +237,15 @@ export const VideoPage: React.FC = () => {
               {!videoPreview ? (
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex flex-col items-center justify-center p-12 border-2 border-dashed border-[#cbd5e1] hover:border-emerald-500/60 rounded-xl bg-[#ffffff]/60 hover:bg-[#f1f5f9]/70 transition-all cursor-pointer group min-h-[340px]"
+                  className="flex flex-col items-center justify-center p-12 border-2 border-dashed border-white/85 hover:border-[#0071E3]/50 rounded-[22px] bg-white/40 hover:bg-white/60 backdrop-blur-xl transition-all cursor-pointer group min-h-[340px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.9)]"
                 >
-                  <Film className="w-12 h-12 text-emerald-600 mb-3 group-hover:scale-105 transition-transform" />
-                  <h4 className="text-sm font-semibold text-[#0f172a] mb-1">
+                  <div className="w-16 h-16 rounded-[20px] bg-emerald-500/12 border border-white/80 flex items-center justify-center text-[#00A86B] mb-4 group-hover:scale-105 transition-transform">
+                    <Film className="w-7 h-7" />
+                  </div>
+                  <h4 className="text-[15px] font-semibold text-[#1d1d1f] tracking-[-0.025em] mb-1">
                     Upload Rice Field Video
                   </h4>
-                  <p className="text-xs text-[#475569] max-w-sm text-center mb-4">
+                  <p className="text-xs text-[#1d1d1f]/60 max-w-sm text-center mb-5 leading-relaxed">
                     Supports agricultural drone flyover footage in MP4, MOV, or AVI format.
                   </p>
                   <Button size="sm" variant="secondary">
@@ -254,51 +254,47 @@ export const VideoPage: React.FC = () => {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {/* Live Video Player + Transparent 60 FPS Canvas HUD Overlay */}
-                  <div className="relative rounded-xl hud-bezel overflow-hidden aspect-video flex items-center justify-center">
-                    <span className="hud-corner border-l-2 border-t-2 left-3 top-3 rounded-tl" />
-                    <span className="hud-corner border-r-2 border-t-2 right-3 top-3 rounded-tr" />
-                    <span className="hud-corner border-l-2 border-b-2 left-3 bottom-3 rounded-bl" />
-                    <span className="hud-corner border-r-2 border-b-2 right-3 bottom-3 rounded-br" />
-                    <video
-                      ref={videoRef}
-                      src={videoPreview}
-                      controls
-                      playsInline
-                      onPlay={() => setIsPlaying(true)}
-                      onPause={() => {
-                        setIsPlaying(false);
-                        renderCurrentOverlay(true);
-                      }}
-                      onEnded={() => setIsPlaying(false)}
-                      onLoadedData={() => renderCurrentOverlay(true)}
-                      onSeeked={() => renderCurrentOverlay(true)}
-                      className="w-full h-full object-contain"
-                    />
+                  {/* visionOS Spatial Dark Glass Bezel + 60 FPS Canvas HUD Overlay */}
+                  <div className="liquid-glass-dark-hud p-2.5 rounded-[28px]">
+                    <div className="relative rounded-[20px] overflow-hidden aspect-video flex items-center justify-center bg-black">
+                      <video
+                        ref={videoRef}
+                        src={videoPreview}
+                        controls
+                        playsInline
+                        onPlay={() => setIsPlaying(true)}
+                        onPause={() => {
+                          setIsPlaying(false);
+                          renderCurrentOverlay(true);
+                        }}
+                        onEnded={() => setIsPlaying(false)}
+                        onLoadedData={() => renderCurrentOverlay(true)}
+                        onSeeked={() => renderCurrentOverlay(true)}
+                        className="w-full h-full object-contain"
+                      />
 
-                    <canvas
-                      ref={overlayCanvasRef}
-                      className="absolute inset-0 w-full h-full pointer-events-none z-10"
-                    />
+                      <canvas
+                        ref={overlayCanvasRef}
+                        className="absolute inset-0 w-full h-full pointer-events-none z-10"
+                      />
 
-                    {/* Top-Left Live HUD Pill */}
-                    <div className="absolute top-3 left-3 z-20 flex items-center gap-2 pointer-events-none">
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide backdrop-blur-md border ${
-                          showOverlay
-                            ? 'bg-slate-950/80 text-emerald-300 border-emerald-500/50'
-                            : 'bg-slate-950/80 text-slate-300 border-slate-700'
-                        }`}
-                      >
+                      {/* Floating visionOS Glass Pill */}
+                      <div className="absolute top-3 left-3 z-20 flex items-center gap-2 pointer-events-none">
                         <span
-                          className={`w-2 h-2 rounded-full ${
-                            showOverlay ? 'bg-emerald-400 animate-pulse' : 'bg-[#64748b]'
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10.5px] font-medium tracking-tight bg-white/15 backdrop-blur-xl border border-white/30 text-white shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.5)] ${
+                            showOverlay ? 'opacity-100' : 'opacity-70'
                           }`}
-                        />
-                        {showOverlay
-                          ? 'LIVE AI TRACKING OVERLAY ACTIVE (60 FPS)'
-                          : 'LIVE AI OVERLAY HIDDEN'}
-                      </span>
+                        >
+                          <span
+                            className={`w-2 h-2 rounded-full ${
+                              showOverlay ? 'bg-[#34C759] animate-pulse shadow-[0_0_8px_#34C759]' : 'bg-white/40'
+                            }`}
+                          />
+                          {showOverlay
+                            ? 'LIVE AI TRACKING OVERLAY ACTIVE (60 FPS)'
+                            : 'LIVE AI OVERLAY HIDDEN'}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -313,7 +309,7 @@ export const VideoPage: React.FC = () => {
               />
             </CardContent>
 
-            <div className="p-4 border-t border-[#e2e8f0] bg-[#f8fafc]/50 flex items-center justify-between">
+            <div className="px-6 py-4 border-t border-white/60 bg-white/35 flex items-center justify-between">
               <Button
                 variant="outline"
                 size="sm"
@@ -336,77 +332,89 @@ export const VideoPage: React.FC = () => {
             </div>
           </Card>
 
-          {/* Sampled Frame Timeline */}
+          {/* Horizontal Liquid Glass Keyframe Timeline */}
           {videoResult && videoResult.frames && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-xs">Extracted Frame Timeline</CardTitle>
-                <CardDescription>
-                  Highlights live during playback — click any timestamp to jump the video player to that frame
-                </CardDescription>
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <CardTitle className="text-[14px]">Extracted Frame Timeline</CardTitle>
+                    <CardDescription>
+                      Magnetic keyframe scrubber — click any timestamp to jump the player to that frame
+                    </CardDescription>
+                  </div>
+                  <span className="text-[11px] font-mono tabular-nums text-[#1d1d1f]/65 liquid-glass-pill px-3 py-1">
+                    {videoResult.frames.length} keyframes
+                  </span>
+                </div>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
-                  {videoResult.frames.map((f: any, idx: number) => (
-                    <button
-                      key={idx}
-                      onClick={() => handleSelectTimelineFrame(f)}
-                      className={`p-2.5 rounded-lg border text-left transition-all ${
-                        selectedFrame === f
-                          ? 'bg-emerald-50 border-emerald-500 ring-1 ring-emerald-500/40'
-                          : 'bg-white border-slate-200/80 hover:border-emerald-400/50 hover:bg-slate-50'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-[10px] text-slate-400 block font-mono tabular-nums tracking-tight">
-                          {f.timestamp_sec}s
-                        </span>
+                <div className="flex items-stretch gap-2.5 overflow-x-auto pb-2 snap-x">
+                  {videoResult.frames.map((f: any, idx: number) => {
+                    const isActive = selectedFrame === f;
+                    const sevColor =
+                      f.weed_count >= 5
+                        ? 'bg-[#FF3B30]'
+                        : f.weed_count >= 3
+                          ? 'bg-[#FF9500]'
+                          : 'bg-[#34C759]';
+                    const sevBadge =
+                      f.weed_count >= 5
+                        ? 'bg-red-500/12 text-red-700'
+                        : f.weed_count >= 3
+                          ? 'bg-amber-500/14 text-amber-800'
+                          : 'bg-emerald-500/12 text-emerald-700';
+
+                    return (
+                      <button
+                        key={idx}
+                        onClick={() => handleSelectTimelineFrame(f)}
+                        className={`min-w-[128px] shrink-0 snap-start p-3 rounded-2xl text-left transition-all backdrop-blur-xl ${
+                          isActive
+                            ? 'bg-white/90 ring-2 ring-[#0071e3] shadow-[inset_0_1px_1px_rgba(255,255,255,1),0_6px_18px_rgba(0,113,227,0.2)]'
+                            : 'bg-white/55 hover:bg-white/80 border border-white/80 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.9)]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1.5 mb-2">
+                          <span className="text-xs font-semibold text-[#1d1d1f] font-mono tabular-nums tracking-tight">
+                            {f.timestamp_sec}s
+                          </span>
+                          <span className={`w-2 h-2 rounded-full ${sevColor}`} />
+                        </div>
                         <span
-                          className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full font-mono tabular-nums inline-flex items-center gap-1 ${
-                            f.weed_count >= 5
-                              ? 'bg-red-50 text-red-700 border border-red-200'
-                              : f.weed_count >= 3
-                                ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                                : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
-                          }`}
+                          className={`text-[10.5px] font-medium px-2.5 py-0.5 rounded-full font-mono tabular-nums inline-flex items-center gap-1 ${sevBadge}`}
                         >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              f.weed_count >= 5 ? 'bg-red-500' : f.weed_count >= 3 ? 'bg-amber-500' : 'bg-emerald-500'
-                            }`}
-                          />
                           {f.weed_count} weeds
                         </span>
-                      </div>
-                    </button>
-                  ))}
+                      </button>
+                    );
+                  })}
                 </div>
               </CardContent>
             </Card>
           )}
 
-          {/* Collapsible Secondary Peak Keyframe Highlight */}
           {videoResult && videoResult.keyframe_annotated_url && (
-            <details className="rounded-xl bg-[#ffffff] border border-[#e2e8f0] overflow-hidden">
-              <summary className="p-4 cursor-pointer flex items-center justify-between text-xs font-semibold text-[#0f172a] hover:bg-[#f8fafc] transition-colors">
+            <details className="liquid-glass-panel overflow-hidden">
+              <summary className="px-6 py-4 cursor-pointer flex items-center justify-between text-[13px] font-semibold text-[#1d1d1f] hover:bg-white/40 transition-colors">
                 <span className="flex items-center gap-2">
-                  <ImageIcon className="w-4 h-4 text-emerald-600" />
+                  <ImageIcon className="w-4 h-4 text-[#00A86B]" />
                   Keyframe Highlight (Peak Weed Occurrence)
                 </span>
                 <span className="flex items-center gap-2">
-                  <Badge variant="emerald" size="sm">
-                    AI VERIFIED PEAK KEYFRAME
-                  </Badge>
-                  <ChevronDown className="w-4 h-4 text-[#475569]" />
+                  <Badge variant="emerald" size="sm">AI Verified Peak Keyframe</Badge>
+                  <ChevronDown className="w-4 h-4 text-[#1d1d1f]/60" />
                 </span>
               </summary>
-              <div className="p-4 pt-0">
-                <div className="rounded-lg overflow-hidden border border-[#cbd5e1] max-h-72">
-                  <img
-                    src={videoResult.keyframe_annotated_url}
-                    alt="Video keyframe detection"
-                    className="w-full h-auto object-cover"
-                  />
+              <div className="px-6 pb-6">
+                <div className="liquid-glass-dark-hud p-2 rounded-[22px]">
+                  <div className="rounded-[14px] overflow-hidden max-h-72">
+                    <img
+                      src={videoResult.keyframe_annotated_url}
+                      alt="Video keyframe detection"
+                      className="w-full h-auto object-cover"
+                    />
+                  </div>
                 </div>
               </div>
             </details>
@@ -414,20 +422,22 @@ export const VideoPage: React.FC = () => {
         </div>
 
         {/* Right Column: Parameters & Live Frame Detections (4 Cols) */}
-        <div className="lg:col-span-4 space-y-4">
+        <div className="lg:col-span-4 space-y-5">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-emerald-600" />
+                <Sliders className="w-4 h-4 text-[#0066cc]" />
                 Video Sampling Config
               </CardTitle>
               <CardDescription>YOLOv8s ONNX + 60 FPS live tracking HUD</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <div className="flex items-center justify-between text-xs mb-2">
-                  <span className="text-[#475569]">Keyframes Extracted</span>
-                  <span className="font-mono text-emerald-600 font-semibold">{maxFrames} frames</span>
+                <div className="flex items-center justify-between text-xs mb-3">
+                  <span className="text-[#1d1d1f]/60 font-medium">Keyframes Extracted</span>
+                  <span className="font-mono tabular-nums text-[#0066cc] bg-[#0071E3]/10 border border-[#0071E3]/20 rounded-full px-3 py-0.5 font-semibold">
+                    {maxFrames} frames
+                  </span>
                 </div>
                 <input
                   type="range"
@@ -436,30 +446,29 @@ export const VideoPage: React.FC = () => {
                   step="2"
                   value={maxFrames}
                   onChange={(e) => setMaxFrames(parseInt(e.target.value))}
-                  className="w-full accent-emerald-500 cursor-pointer bg-[#f1f5f9] h-1.5 rounded-lg"
+                  className="w-full cursor-pointer"
                 />
-                <div className="flex justify-between text-[10px] text-[#64748b] mt-1 font-mono">
+                <div className="flex justify-between text-[10px] text-[#1d1d1f]/55 mt-2 font-mono tabular-nums">
                   <span>6 (Fast)</span>
                   <span>24 (Detailed)</span>
                 </div>
               </div>
 
-              <div className="p-3 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] text-xs space-y-2">
-                <div className="flex justify-between text-[#475569]">
-                  <span>Live Overlay Mode:</span>
-                  <span className="font-medium text-emerald-600">
+              <div className="p-3.5 rounded-2xl bg-white/60 border border-white/80 text-xs space-y-2">
+                <div className="flex justify-between text-[#1d1d1f]/60">
+                  <span>Live Overlay Mode</span>
+                  <span className="font-medium text-[#0066cc]">
                     {videoResult ? 'Interpolated YOLOv8s' : 'Live ExG Frame Tracker'}
                   </span>
                 </div>
-                <div className="flex justify-between text-[#475569]">
-                  <span>Sampling Strategy:</span>
-                  <span className="font-medium text-[#0f172a]">Uniform Keyframe Interval</span>
+                <div className="flex justify-between text-[#1d1d1f]/60">
+                  <span>Sampling Strategy</span>
+                  <span className="font-medium text-[#1d1d1f]">Uniform Keyframe Interval</span>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          {/* Live-Synced Detections on current playback frame */}
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between">
@@ -468,7 +477,7 @@ export const VideoPage: React.FC = () => {
                   <Badge variant="emerald" size="sm">LIVE</Badge>
                 )}
               </div>
-              <CardDescription>
+              <CardDescription className="font-mono tabular-nums">
                 {displayedDetections.length > 0 || selectedFrame
                   ? `Timestamp: ${displayedTimestamp}s (${displayedWeedCount} weeds)`
                   : 'Press Play or Analyze Video Frames'}
@@ -476,53 +485,60 @@ export const VideoPage: React.FC = () => {
             </CardHeader>
             <CardContent>
               {displayedDetections.length > 0 ? (
-                <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
-                  {displayedDetections.map((det: TrackedDetection, idx: number) => (
-                    <div
-                      key={idx}
-                      className="relative overflow-hidden rounded-lg bg-white border border-slate-200/80 pl-3 pr-2.5 py-2 text-xs hover:border-slate-300 hover:shadow-sm transition-all"
-                    >
-                      <span
-                        className={`absolute left-0 top-0 bottom-0 w-[3px] ${
-                          det.is_weed
-                            ? det.severity_level === 'high'
-                              ? 'bg-red-500'
-                              : 'bg-indigo-500'
-                            : 'bg-purple-400'
-                        }`}
-                      />
-                      <div className="flex justify-between items-center gap-2">
-                        <span className="font-semibold text-slate-900 truncate tracking-tight">
-                          {det.class_label}
-                        </span>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <div className="h-1 w-10 rounded-full bg-slate-100 overflow-hidden">
-                            <div
-                              className={`h-full rounded-full ${
-                                det.confidence >= 0.9
-                                  ? 'bg-emerald-500'
-                                  : det.confidence >= 0.75
-                                    ? 'bg-amber-500'
-                                    : 'bg-red-500'
+                <div className="space-y-2 max-h-80 overflow-y-auto pr-0.5">
+                  {displayedDetections.map((det: TrackedDetection, idx: number) => {
+                    const isHigh = det.severity_level === 'high';
+                    return (
+                      <div
+                        key={idx}
+                        className="bg-white/60 hover:bg-white/85 backdrop-blur-md border border-white/80 rounded-2xl p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] text-xs transition-all"
+                      >
+                        <div className="flex justify-between items-center gap-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span
+                              className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                                det.is_weed
+                                  ? isHigh
+                                    ? 'bg-[#FF3B30]'
+                                    : 'bg-[#5B4DF5]'
+                                  : 'bg-[#A78BFA]'
                               }`}
-                              style={{ width: `${Math.min(100, det.confidence * 100)}%` }}
                             />
+                            <div className="min-w-0">
+                              <span className="font-semibold text-[#1d1d1f] block truncate tracking-[-0.01em]">
+                                {det.class_label}
+                              </span>
+                              {det.scientific_name && (
+                                <span className="text-[10.5px] text-[#1d1d1f]/60 italic block truncate">
+                                  {det.scientific_name}
+                                </span>
+                              )}
+                            </div>
                           </div>
-                          <span className="text-[10.5px] font-mono tabular-nums font-bold text-slate-900">
-                            {(det.confidence * 100).toFixed(1)}%
-                          </span>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <div className="h-1.5 w-12 rounded-full bg-black/[0.08] overflow-hidden">
+                              <div
+                                className={`h-full rounded-full ${
+                                  det.confidence >= 0.9
+                                    ? 'bg-[#34C759]'
+                                    : det.confidence >= 0.75
+                                      ? 'bg-[#FF9500]'
+                                      : 'bg-[#FF3B30]'
+                                }`}
+                                style={{ width: `${Math.min(100, det.confidence * 100)}%` }}
+                              />
+                            </div>
+                            <span className="text-[11px] font-mono tabular-nums font-semibold text-[#1d1d1f]">
+                              {(det.confidence * 100).toFixed(1)}%
+                            </span>
+                          </div>
                         </div>
                       </div>
-                      {det.scientific_name && (
-                        <span className="text-[10px] text-slate-400 italic pl-3 block">
-                          {det.scientific_name}
-                        </span>
-                      )}
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
-                <p className="text-xs text-[#64748b] text-center p-4">
+                <p className="text-xs text-[#1d1d1f]/60 text-center p-4">
                   Upload a drone video and press Play to track live weed and rice detections.
                 </p>
               )}

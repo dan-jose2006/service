@@ -1,14 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Settings as SettingsIcon,
   Save,
   CheckCircle2,
   HardDrive,
   Shield,
   Cpu,
-  Layers,
-  RotateCcw,
-  AlertTriangle,
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
@@ -56,12 +52,14 @@ export const SettingsPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-6 pb-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-xl bg-[#ffffff] border border-[#e2e8f0]">
+      <div className="liquid-glass-panel flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6">
         <div>
-          <h2 className="text-xl font-bold text-[#0f172a] tracking-tight">Platform Settings</h2>
-          <p className="text-xs text-[#475569] mt-0.5">
+          <h2 className="text-[20px] font-semibold text-[#1d1d1f] tracking-[-0.025em]">
+            Platform Settings
+          </h2>
+          <p className="text-xs text-[#1d1d1f]/60 mt-0.5">
             Configure application runtime behavior, inference mode, and storage parameters
           </p>
         </div>
@@ -80,53 +78,52 @@ export const SettingsPage: React.FC = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Cpu className="w-4 h-4 text-emerald-600" />
+            <Cpu className="w-4 h-4 text-[#0066cc]" />
             Inference Architecture Configuration
           </CardTitle>
           <CardDescription>Control the active AI inference engine</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
-          {/* Inference Mode Toggle */}
           <div>
-            <label className="text-xs font-semibold text-[#0f172a] block mb-2">
+            <label className="text-xs font-semibold text-[#1d1d1f] block mb-2.5">
               Inference Mode Selection
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div
                 onClick={() => setInferenceMode('production')}
-                className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                className={`p-4 rounded-2xl border cursor-pointer transition-all backdrop-blur-md ${
                   inferenceMode === 'production'
-                    ? 'bg-emerald-50 border-emerald-500/70'
-                    : 'bg-[#f8fafc] border-[#e2e8f0] hover:border-[#cbd5e1]'
+                    ? 'bg-white/85 ring-2 ring-[#0071E3] border-white shadow-[0_6px_18px_rgba(0,113,227,0.14)]'
+                    : 'bg-white/55 border-white/80 hover:bg-white/75'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-emerald-600">PRODUCTION MODE</span>
+                  <span className="text-xs font-semibold text-[#0066cc]">PRODUCTION MODE</span>
                   <Badge variant={inferenceMode === 'production' ? 'emerald' : 'neutral'} size="sm">
                     {inferenceMode === 'production' ? 'ACTIVE' : 'READY'}
                   </Badge>
                 </div>
-                <p className="text-[11px] text-[#475569] leading-relaxed">
-                  Runs real trained YOLOv8s weights (<code className="text-emerald-600">rice_weed_detector.onnx</code>)
-                  inside <code className="text-emerald-600">storage/models/</code> across all 12 botanical classes.
+                <p className="text-[11px] text-[#1d1d1f]/65 leading-relaxed">
+                  Runs real trained YOLOv8s weights (<code className="text-[#0066cc]">rice_weed_detector.onnx</code>)
+                  inside <code className="text-[#0066cc]">storage/models/</code> across all 12 botanical classes.
                 </p>
               </div>
 
               <div
                 onClick={() => setInferenceMode('demo')}
-                className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                className={`p-4 rounded-2xl border cursor-pointer transition-all backdrop-blur-md ${
                   inferenceMode === 'demo'
-                    ? 'bg-amber-50 border-amber-500/70'
-                    : 'bg-[#f8fafc] border-[#e2e8f0] hover:border-[#cbd5e1]'
+                    ? 'bg-white/85 ring-2 ring-[#FF9500] border-white shadow-[0_6px_18px_rgba(255,149,0,0.14)]'
+                    : 'bg-white/55 border-white/80 hover:bg-white/75'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-[#475569]">SIMULATOR FALLBACK</span>
+                  <span className="text-xs font-semibold text-[#1d1d1f]/75">SIMULATOR FALLBACK</span>
                   <Badge variant={inferenceMode === 'demo' ? 'amber' : 'neutral'} size="sm">
                     {inferenceMode === 'demo' ? 'ACTIVE' : 'STANDBY / FALLBACK'}
                   </Badge>
                 </div>
-                <p className="text-[11px] text-[#475569] leading-relaxed">
+                <p className="text-[11px] text-[#1d1d1f]/65 leading-relaxed">
                   Deterministic Excess Green foliage segmentation fallback used only when
                   production weights are offline.
                 </p>
@@ -134,11 +131,10 @@ export const SettingsPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Confidence Slider */}
           <div>
-            <div className="flex items-center justify-between text-xs mb-2">
-              <span className="font-semibold text-[#0f172a]">Default Confidence Threshold</span>
-              <span className="font-mono text-emerald-600 font-bold">
+            <div className="flex items-center justify-between text-xs mb-3">
+              <span className="font-semibold text-[#1d1d1f]">Default Confidence Threshold</span>
+              <span className="font-mono tabular-nums text-[#0066cc] bg-[#0071E3]/10 border border-[#0071E3]/20 rounded-full px-3 py-0.5 font-semibold">
                 {Math.round(confidenceThreshold * 100)}%
               </span>
             </div>
@@ -149,9 +145,9 @@ export const SettingsPage: React.FC = () => {
               step="0.05"
               value={confidenceThreshold}
               onChange={(e) => setConfidenceThreshold(parseFloat(e.target.value))}
-              className="w-full accent-emerald-500 cursor-pointer bg-[#f1f5f9] h-1.5 rounded-lg"
+              className="w-full cursor-pointer"
             />
-            <span className="text-[11px] text-[#64748b] block mt-1">
+            <span className="text-[11px] text-[#1d1d1f]/55 block mt-2">
               Minimum model score required to log a bounding box candidate.
             </span>
           </div>
@@ -162,45 +158,45 @@ export const SettingsPage: React.FC = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <HardDrive className="w-4 h-4 text-emerald-600" />
-            Storage & File Validation
+            <HardDrive className="w-4 h-4 text-[#0066cc]" />
+            Storage &amp; File Validation
           </CardTitle>
           <CardDescription>Data directories and upload limits</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4 text-xs">
-          <div className="flex items-center justify-between py-2 border-b border-[#e2e8f0]">
-            <span className="text-[#475569]">Storage Directory</span>
-            <span className="font-mono text-[#0f172a] bg-[#f8fafc] px-2 py-1 rounded border border-[#e2e8f0]">
+        <CardContent className="space-y-3 text-xs">
+          <div className="flex items-center justify-between p-3 rounded-2xl bg-white/60 border border-white/80">
+            <span className="text-[#1d1d1f]/65">Storage Directory</span>
+            <span className="font-mono text-[#1d1d1f] liquid-glass-pill px-3 py-1">
               {settings?.storage_directory || 'storage/'}
             </span>
           </div>
 
-          <div className="flex items-center justify-between py-2 border-b border-[#e2e8f0]">
-            <span className="text-[#475569]">Max Upload Size</span>
-            <span className="font-semibold text-[#0f172a]">
+          <div className="flex items-center justify-between p-3 rounded-2xl bg-white/60 border border-white/80">
+            <span className="text-[#1d1d1f]/65">Max Upload Size</span>
+            <span className="font-semibold text-[#1d1d1f] font-mono tabular-nums">
               {settings?.max_upload_size_mb || 50} MB
             </span>
           </div>
 
-          <div className="flex items-center justify-between py-2 border-b border-[#e2e8f0]">
-            <span className="text-[#475569]">Allowed Image Formats</span>
-            <span className="font-mono text-emerald-600">
+          <div className="flex items-center justify-between p-3 rounded-2xl bg-white/60 border border-white/80">
+            <span className="text-[#1d1d1f]/65">Allowed Image Formats</span>
+            <span className="font-mono text-[#00A86B] font-semibold">
               {settings?.allowed_image_extensions.join(', ').toUpperCase()}
             </span>
           </div>
 
-          <div className="flex items-center justify-between py-2">
-            <span className="text-[#475569]">Database Engine</span>
-            <span className="font-medium text-[#0f172a]">{settings?.database_backend}</span>
+          <div className="flex items-center justify-between p-3 rounded-2xl bg-white/60 border border-white/80">
+            <span className="text-[#1d1d1f]/65">Database Engine</span>
+            <span className="font-medium text-[#1d1d1f]">{settings?.database_backend}</span>
           </div>
         </CardContent>
       </Card>
 
       {/* Security Note */}
-      <div className="p-4 rounded-xl bg-[#ffffff] border border-[#e2e8f0] text-xs text-[#475569] flex items-start gap-3">
-        <Shield className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+      <div className="liquid-glass-panel p-5 text-xs text-[#1d1d1f]/70 flex items-start gap-3">
+        <Shield className="w-4 h-4 text-[#0066cc] shrink-0 mt-0.5" />
         <p className="leading-relaxed">
-          <strong className="text-[#0f172a]">Security & HPC Portability:</strong> Sensitive environment
+          <strong className="text-[#1d1d1f]">Security &amp; HPC Portability:</strong> Sensitive environment
           variables and server credentials cannot be altered through client-facing HTTP endpoints. All
           production-grade configuration parameters are governed by standard POSIX environment variables.
         </p>
@@ -208,4 +204,3 @@ export const SettingsPage: React.FC = () => {
     </div>
   );
 };
-

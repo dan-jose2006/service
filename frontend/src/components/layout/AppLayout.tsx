@@ -26,21 +26,21 @@ export const AppLayout: React.FC = () => {
   }, []);
 
   return (
-    <div className="flex h-screen bg-slate-50 text-slate-900 overflow-hidden">
-      {/* Sidebar */}
+    <div className="flex h-screen text-[#1d1d1f] overflow-hidden">
+      {/* Floating macOS Tahoe / iPadOS Liquid Glass Dock Sidebar */}
       <Sidebar
         isCollapsed={isSidebarCollapsed}
         onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
       />
 
       {/* Main Content Pane */}
-      <div className="flex-1 flex flex-col h-screen overflow-hidden">
+      <div className="flex-1 flex flex-col h-screen overflow-hidden min-w-0">
         <TopNavbar
           backendConnected={backendConnected}
           inferenceMode={inferenceMode}
         />
 
-        <main className="flex-1 overflow-y-auto p-6 agri-canvas">
+        <main className="flex-1 overflow-y-auto px-4 sm:px-6 pb-8 pt-2 agri-canvas">
           <Outlet context={{ backendConnected, inferenceMode }} />
         </main>
       </div>

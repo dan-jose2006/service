@@ -5,8 +5,6 @@ import {
   Sparkles,
   AlertTriangle,
   RotateCcw,
-  CheckCircle2,
-  Image as ImageIcon,
   Scan,
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/Card';
@@ -91,7 +89,6 @@ export const LivePage: React.FC = () => {
     if (ctx) {
       ctx.fillStyle = '#2d241c';
       ctx.fillRect(0, 0, 800, 600);
-      // Dark green rice crop rows
       ctx.fillStyle = '#1f7a38';
       for (let x = 60; x < 760; x += 130) {
         for (let y = 70; y < 520; y += 110) {
@@ -100,7 +97,6 @@ export const LivePage: React.FC = () => {
           ctx.fill();
         }
       }
-      // Yellow-green broadleaf weed patches between rows
       ctx.fillStyle = '#84cc16';
       ctx.beginPath();
       ctx.arc(255, 210, 42, 0, Math.PI * 2);
@@ -142,18 +138,19 @@ export const LivePage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
+    <div className="max-w-7xl mx-auto space-y-6 pb-8">
       {/* Notice Banner */}
-      <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
-            <Scan className="w-4 h-4" />
+      <div className="liquid-glass-panel p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-[14px] bg-emerald-500/12 border border-white/80 flex items-center justify-center text-[#00A86B] shrink-0">
+            <Scan className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-xs font-bold text-emerald-700 tracking-wide">
-              LIVE CAMERA INSPECTION — PRODUCTION YOLOv8s ENGINE
+            <h4 className="text-[13.5px] font-semibold text-[#1d1d1f] tracking-[-0.025em] flex items-center gap-2 flex-wrap">
+              Live Camera Inspection
+              <Badge variant="emerald" size="sm">YOLOv8s Engine</Badge>
             </h4>
-            <p className="text-[11px] text-emerald-700 leading-relaxed">
+            <p className="text-xs text-[#1d1d1f]/60 leading-relaxed mt-0.5">
               Capture frames directly from your connected camera or virtual test frame. Real-time YOLOv8s
               ONNX + ExG hybrid inference runs in under 350ms across all 12 botanical species.
             </p>
@@ -163,15 +160,15 @@ export const LivePage: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Live Video Feed (8 Cols) */}
-        <div className="lg:col-span-8 space-y-4">
+        <div className="lg:col-span-8 space-y-5">
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                   <CardTitle>Field Camera Stream</CardTitle>
                   {isCameraActive && (
-                    <span className="flex items-center gap-1.5 text-xs text-emerald-600 font-medium">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="flex items-center gap-1.5 text-xs text-[#00A86B] font-medium bg-emerald-500/10 rounded-full px-2.5 py-0.5">
+                      <span className="w-2 h-2 rounded-full bg-[#34C759] animate-pulse" />
                       Live Feed
                     </span>
                   )}
@@ -201,48 +198,55 @@ export const LivePage: React.FC = () => {
             </CardHeader>
 
             <CardContent>
-              {/* Video container */}
-              <div className="relative rounded-xl hud-bezel overflow-hidden aspect-video flex items-center justify-center">
-                <span className="hud-corner border-l-2 border-t-2 left-3 top-3 rounded-tl" />
-                <span className="hud-corner border-r-2 border-t-2 right-3 top-3 rounded-tr" />
-                <span className="hud-corner border-l-2 border-b-2 left-3 bottom-3 rounded-bl" />
-                <span className="hud-corner border-r-2 border-b-2 right-3 bottom-3 rounded-br" />
-                <video
-                  ref={videoRef}
-                  playsInline
-                  muted
-                  className={`w-full h-full object-cover ${!isCameraActive ? 'hidden' : ''}`}
-                />
+              {/* visionOS Spatial Dark Glass Frame */}
+              <div className="liquid-glass-dark-hud p-2.5 rounded-[28px]">
+                <div className="relative rounded-[20px] overflow-hidden aspect-video flex items-center justify-center bg-[#141416]">
+                  <video
+                    ref={videoRef}
+                    playsInline
+                    muted
+                    className={`w-full h-full object-cover ${!isCameraActive ? 'hidden' : ''}`}
+                  />
 
-                {!isCameraActive && (
-                  <div className="text-center p-8 max-w-sm">
-                    <Camera className="w-12 h-12 text-[#e2e8f0] mx-auto mb-3" />
-                    <h4 className="text-sm font-semibold text-[#0f172a] mb-1">Camera Inactive</h4>
-                    <p className="text-xs text-[#475569] mb-4">
-                      Click Start Camera to request browser webcam access, or generate a virtual test frame.
-                    </p>
-                    <div className="flex items-center justify-center gap-2">
-                      <Button size="sm" variant="secondary" onClick={startCamera}>
-                        Activate Camera
-                      </Button>
-                      <Button size="sm" variant="outline" onClick={captureVirtualFrame}>
-                        Virtual Test Frame
-                      </Button>
+                  {!isCameraActive && (
+                    <div className="text-center p-8 max-w-sm">
+                      <div className="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center text-white/80 mx-auto mb-3.5">
+                        <Camera className="w-7 h-7" />
+                      </div>
+                      <h4 className="text-[15px] font-semibold text-white tracking-[-0.02em] mb-1">
+                        Camera Inactive
+                      </h4>
+                      <p className="text-xs text-white/60 mb-5 leading-relaxed">
+                        Click Start Camera to request browser webcam access, or generate a virtual test frame.
+                      </p>
+                      <div className="flex items-center justify-center gap-2.5">
+                        <Button size="sm" variant="primary" onClick={startCamera}>
+                          Activate Camera
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={captureVirtualFrame}
+                          className="bg-white/15 text-white border-white/15 hover:bg-white/25"
+                        >
+                          Virtual Test Frame
+                        </Button>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
 
               {cameraError && (
-                <div className="mt-3 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
+                <div className="mt-4 p-3.5 rounded-2xl bg-red-500/10 border border-red-500/20 text-xs text-red-700 flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-[#FF3B30] shrink-0" />
                   <span>{cameraError}</span>
                 </div>
               )}
             </CardContent>
 
-            <div className="p-4 border-t border-[#e2e8f0] bg-[#f8fafc]/50 flex items-center justify-between">
-              <span className="text-xs text-[#64748b]">
+            <div className="px-6 py-4 border-t border-black/[0.05] bg-[#F5F5F7]/70 flex items-center justify-between">
+              <span className="text-xs text-[#86868B]">
                 Capture a high-res still frame to send to AI detection
               </span>
               <Button
@@ -262,7 +266,7 @@ export const LivePage: React.FC = () => {
             <Card>
               <CardHeader>
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-xs">Captured Still Frame</CardTitle>
+                  <CardTitle className="text-[14px]">Captured Still Frame</CardTitle>
                   <Button
                     variant="outline"
                     size="sm"
@@ -274,16 +278,18 @@ export const LivePage: React.FC = () => {
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="rounded-xl hud-bezel overflow-hidden max-h-80 flex items-center justify-center">
-                  <img
-                    src={
-                      analysisResult && analysisResult.annotated_url
-                        ? analysisResult.annotated_url
-                        : capturedPreview
-                    }
-                    alt="Captured frame"
-                    className="max-h-80 w-auto object-contain"
-                  />
+                <div className="bg-[#0A0A0C] rounded-[22px] p-2 ring-1 ring-black/10 shadow-xl">
+                  <div className="rounded-[16px] overflow-hidden max-h-80 flex items-center justify-center bg-black">
+                    <img
+                      src={
+                        analysisResult && analysisResult.annotated_url
+                          ? analysisResult.annotated_url
+                          : capturedPreview
+                      }
+                      alt="Captured frame"
+                      className="max-h-80 w-auto object-contain"
+                    />
+                  </div>
                 </div>
 
                 <div className="flex items-center justify-end">
@@ -304,7 +310,7 @@ export const LivePage: React.FC = () => {
         </div>
 
         {/* Right Column: Live Telemetry & Detection Results (4 Cols) */}
-        <div className="lg:col-span-4 space-y-4">
+        <div className="lg:col-span-4 space-y-5">
           <Card>
             <CardHeader>
               <CardTitle>Live Inspection Metrics</CardTitle>
@@ -312,35 +318,42 @@ export const LivePage: React.FC = () => {
             </CardHeader>
             <CardContent className="space-y-4">
               {analysisResult ? (
-                <div className="space-y-3">
-                  <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200">
-                    <span className="text-[10px] text-emerald-600 uppercase font-semibold">
+                <div className="space-y-3.5">
+                  <div className="p-4 rounded-2xl bg-emerald-500/10">
+                    <span className="text-[11px] text-[#00A86B] uppercase font-semibold tracking-wider">
                       Identified Weeds
                     </span>
-                    <p className="text-2xl font-bold text-[#0f172a] mt-0.5">
+                    <p className="text-2xl font-semibold text-[#1D1D1F] mt-0.5 font-mono tabular-nums">
                       {analysisResult.weed_detections} targets
                     </p>
-                    <span className="text-xs text-[#475569]">
+                    <span className="text-xs text-[#86868B] font-mono tabular-nums">
                       {(analysisResult.confidence_avg * 100).toFixed(1)}% mean confidence
                     </span>
                   </div>
 
                   <div className="space-y-2">
-                    <span className="text-xs font-semibold text-[#475569]">Species Found:</span>
+                    <span className="text-xs font-semibold text-[#86868B]">Species Found</span>
                     {analysisResult.detections.map((det, idx) => (
                       <div
                         key={idx}
-                        className="p-2.5 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] text-xs flex items-center justify-between"
+                        className="p-3.5 rounded-2xl bg-[#F5F5F7]/75 hover:bg-[#F5F5F7] text-xs flex items-center justify-between transition-colors"
                       >
-                        <div>
-                          <span className="font-semibold text-[#0f172a] block">
-                            {det.class_label}
-                          </span>
-                          <span className="text-[10px] text-[#475569] italic">
-                            {det.scientific_name}
-                          </span>
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                              det.is_weed ? 'bg-[#5B4DF5]' : 'bg-[#34C759]'
+                            }`}
+                          />
+                          <div className="min-w-0">
+                            <span className="font-semibold text-[#1D1D1F] block truncate">
+                              {det.class_label}
+                            </span>
+                            <span className="text-[10.5px] text-[#86868B] italic block truncate">
+                              {det.scientific_name}
+                            </span>
+                          </div>
                         </div>
-                        <Badge size="sm" variant="emerald">
+                        <Badge size="sm" variant="emerald" className="font-mono tabular-nums">
                           {(det.confidence * 100).toFixed(0)}%
                         </Badge>
                       </div>
@@ -348,7 +361,7 @@ export const LivePage: React.FC = () => {
                   </div>
                 </div>
               ) : (
-                <div className="p-6 text-center text-xs text-[#64748b]">
+                <div className="p-6 text-center text-xs text-[#86868B]">
                   No frame analyzed yet. Capture a frame and run AI Analysis to see detections.
                 </div>
               )}
@@ -359,4 +372,3 @@ export const LivePage: React.FC = () => {
     </div>
   );
 };
-

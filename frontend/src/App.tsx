@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useCallback } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { DetectionProvider } from './context/DetectionContext';
@@ -13,6 +13,7 @@ import { HistoryPage } from './pages/HistoryPage';
 import { ModelPage } from './pages/ModelPage';
 import { SystemPage } from './pages/SystemPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { LiquidGlassIntro } from './components/LiquidGlassIntro';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -24,9 +25,16 @@ const queryClient = new QueryClient({
 });
 
 export const App: React.FC = () => {
+  const [showIntro, setShowIntro] = useState(true);
+
+  const handleCompleteIntro = useCallback(() => {
+    setShowIntro(false);
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <DetectionProvider>
+        <LiquidGlassIntro isOpen={showIntro} onComplete={handleCompleteIntro} />
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<AppLayout />}>
@@ -51,4 +59,3 @@ export const App: React.FC = () => {
   );
 };
 export default App;
-
