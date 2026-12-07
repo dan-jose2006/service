@@ -18,19 +18,21 @@ function getScratchCanvas(size = 640): HTMLCanvasElement {
 export async function getBrowserOnnxSession(): Promise<ort.InferenceSession | null> {
   if (!sessionPromise) {
     sessionPromise = (async () => {
-      try {
-        ort.env.wasm.wasmPaths = '/ort/';
-        ort.env.wasm.numThreads = 1;
-        const session = await ort.InferenceSession.create('/models/rice_weed_detector.onnx', {
-          executionProviders: ['wasm'],
-          graphOptimizationLevel: 'all',
-        });
-        return session;
-      } catch (err) {
-        console.warn('Browser ONNX Runtime initialization failed, falling back to ExG:', err);
-        sessionPromise = null;
-        return null;
+      ort.env.wasm.wasmPaths = '/ort/';
+      ort.env.wasm.numThreads = 1;
+      for (const providers of [['webgpu', 'wasm'], ['wasm']] as const) {
+        try {
+          const session = await ort.InferenceSession.create('/models/rice_weed_detector.onnx', {
+            executionProviders: [...providers],
+            graphOptimizationLevel: 'all',
+          });
+          return session;
+        } catch (err) {
+          console.warn(`Browser ONNX provider [${providers.join(',')}] unavailable:`, err);
+        }
       }
+      sessionPromise = null;
+      return null;
     })();
   }
   return sessionPromise;
@@ -198,14 +200,20 @@ export async function predictBrowserOnnx(
 
   const regions: Array<[number, number, number, number]> = [[0, 0, origW, origH]];
   if (useTiles && (origW > 700 || origH > 700)) {
-    const mw = Math.max(320, Math.round(origW * 0.58));
-    const mh = Math.max(320, Math.round(origH * 0.58));
-    regions.push(
-      [0, 0, mw, mh],
-      [origW - mw, 0, mw, mh],
-      [0, origH - mh, mw, mh],
-      [origW - mw, origH - mh, mw, mh]
-    );
+    if (origW / origH >= 1.35) {
+      // Wide 16:9 / 3:2 drone shot: 3 fast passes (full + left 60% + right 60%)
+      const mw = Math.max(320, Math.round(origW * 0.6));
+      regions.push([0, 0, mw, origH], [origW - mw, 0, mw, origH]);
+    } else {
+      const mw = Math.max(320, Math.round(origW * 0.58));
+      const mh = Math.max(320, Math.round(origH * 0.58));
+      regions.push(
+        [0, 0, mw, mh],
+        [origW - mw, 0, mw, mh],
+        [0, origH - mh, mw, mh],
+        [origW - mw, origH - mh, mw, mh]
+      );
+    }
   }
 
   const allCands: RawCandidate[] = [];

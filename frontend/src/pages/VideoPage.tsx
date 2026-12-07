@@ -31,6 +31,7 @@ import {
 
 const VIDEO_MEDIA_KEY = 'active_drone_video';
 const VIDEO_WORKSPACE_KEY = 'drone_video_workspace';
+const VIDEO_ENGINE_VERSION = 2;
 
 export const VideoPage: React.FC = () => {
   const [videoFile, setVideoFile] = useState<File | null>(null);
@@ -175,7 +176,7 @@ export const VideoPage: React.FC = () => {
         if (typeof savedState.showOverlay === 'boolean') {
           setShowOverlay(savedState.showOverlay);
         }
-        if (savedState.videoResult) {
+        if (savedState.videoResult && savedState.engineVersion === VIDEO_ENGINE_VERSION) {
           setVideoResult(savedState.videoResult);
           const restoredFrame =
             savedState.selectedFrame ||
@@ -207,6 +208,7 @@ export const VideoPage: React.FC = () => {
     if (!videoFile && !videoResult) return;
     const prev = loadWorkspaceState<any>(VIDEO_WORKSPACE_KEY);
     saveWorkspaceState(VIDEO_WORKSPACE_KEY, {
+      engineVersion: VIDEO_ENGINE_VERSION,
       filename: videoFile?.name || prev?.filename || 'drone_survey.mp4',
       mediaKey: prev?.mediaKey || VIDEO_MEDIA_KEY,
       maxFrames,
@@ -267,6 +269,7 @@ export const VideoPage: React.FC = () => {
       });
 
       const snapshot = {
+        engineVersion: VIDEO_ENGINE_VERSION,
         filename: videoFile.name,
         mediaKey,
         maxFrames,

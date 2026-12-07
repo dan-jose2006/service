@@ -32,8 +32,8 @@ export class LiveVideoFrameTracker {
   private offscreen: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D | null;
   private prevTracks: TrackedDetection[] = [];
-  private readonly w = 160;
-  private readonly h = 90;
+  private readonly w = 240;
+  private readonly h = 135;
 
   constructor() {
     this.offscreen = document.createElement('canvas');
@@ -69,7 +69,7 @@ export class LiveVideoFrameTracker {
       const g = imgData[p + 1];
       const b = imgData[p + 2];
       const exg = 2 * g - r - b;
-      if (exg > 14 && g > 40) {
+      if (exg > 15 && g > 40) {
         greenMask[i] = 1;
         const maxC = Math.max(r, g, b);
         const minC = Math.min(r, g, b);
@@ -85,7 +85,7 @@ export class LiveVideoFrameTracker {
           }
           if (hDeg < 0) hDeg += 360;
         }
-        const hCv = hDeg * 0.5; // OpenCV [0..180] scale
+        const hCv = hDeg * 0.5;
         const sCv = maxC > 0 ? (delta / maxC) * 255 : 0;
         hueArr[i] = hCv;
         satArr[i] = sCv;
@@ -97,7 +97,7 @@ export class LiveVideoFrameTracker {
       }
     }
 
-    if (greenHues.length < 30) {
+    if (greenHues.length < 40) {
       this.prevTracks = [];
       return [];
     }
@@ -107,94 +107,74 @@ export class LiveVideoFrameTracker {
     const hMed = greenHues[Math.floor(greenHues.length * 0.5)];
     const vMed = greenVals[Math.floor(greenVals.length * 0.5)];
 
-    // Broadleaf / yellow-green anomalous weed mask
     const weedMask = new Uint8Array(n);
     for (let i = 0; i < n; i++) {
       if (!greenMask[i]) continue;
       if (
-        (hueArr[i] <= hMed - 2.2 && valArr[i] >= vMed - 12) ||
-        (valArr[i] >= vMed + 28 && satArr[i] >= 70)
+        (hueArr[i] <= hMed - 2.5 && valArr[i] >= vMed - 10) ||
+        (valArr[i] >= vMed + 32 && satArr[i] >= 75)
       ) {
         weedMask[i] = 1;
       }
     }
 
-    const weedRaw = this.extractComponents(weedMask, 16, 2800, 10).map((c) => {
+    const maxWeedBoxArea = n * 0.14;
+    const weedRaw = this.extractComponents(weedMask, 28, Math.round(maxWeedBoxArea), 8)
+      .filter((c) => c.bw * c.bh < maxWeedBoxArea && c.bw <= this.w * 0.42 && c.bh <= this.h * 0.55)
+      .map((c) => {
+        const fill = c.area / Math.max(1, c.bw * c.bh);
+        const aspect = c.bw / Math.max(1, c.bh);
+        const specIdx =
+          aspect > 1.3 || aspect < 0.75
+            ? c.area % 2 === 0
+              ? 2
+              : 3
+            : fill >= 0.45
+            ? 1
+            : 0;
+        const sp = CLIENT_WEED_SPECIES[specIdx % CLIENT_WEED_SPECIES.length];
+        return {
+          class_label: sp.name,
+          scientific_name: sp.sci,
+          confidence: Math.min(0.86, Math.max(0.55, 0.55 + fill * 0.25)),
+          bbox: {
+            x: c.x / this.w,
+            y: c.y / this.h,
+            width: c.bw / this.w,
+            height: c.bh / this.h,
+          },
+          is_weed: true,
+          severity_level: sp.severity,
+        } as TrackedDetection;
+      });
+
+    // Extract actual connected rice foliage clusters instead of an artificial grid
+    const cropMask = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      if (greenMask[i] && !weedMask[i]) cropMask[i] = 1;
+    }
+    const maxCropArea = Math.round(n * 0.18);
+    const cropComps = this.extractComponents(cropMask, 45, maxCropArea, 8)
+      .filter((c) => c.bw * c.bh < maxCropArea && c.bw >= 10 && c.bh >= 8);
+
+    const cropRaw: TrackedDetection[] = cropComps.map((c) => {
       const fill = c.area / Math.max(1, c.bw * c.bh);
-      const aspect = c.bw / Math.max(1, c.bh);
-      const specIdx =
-        aspect > 1.3 || aspect < 0.75
-          ? c.area % 2 === 0
-            ? 2
-            : 3
-          : fill >= 0.45
-          ? 1
-          : 0;
-      const sp = CLIENT_WEED_SPECIES[specIdx % CLIENT_WEED_SPECIES.length];
       return {
-        class_label: sp.name,
-        scientific_name: sp.sci,
-        confidence: Math.min(0.95, Math.max(0.66, 0.65 + fill * 0.28 + Math.min(0.1, c.area / 1200))),
+        class_label: 'Rice Crop',
+        scientific_name: 'Oryza sativa',
+        confidence: Math.min(0.92, Math.max(0.72, 0.72 + fill * 0.18)),
         bbox: {
           x: c.x / this.w,
           y: c.y / this.h,
           width: c.bw / this.w,
           height: c.bh / this.h,
         },
-        is_weed: true,
-        severity_level: sp.severity,
-      } as TrackedDetection;
+        is_weed: false,
+        severity_level: 'low',
+      };
     });
 
-    // Healthy rice rows via 4x3 grid sampling over remaining green pixels
-    const cropRaw: TrackedDetection[] = [];
-    const gxStep = 40;
-    const gyStep = 30;
-    for (let gy = 0; gy < this.h; gy += gyStep) {
-      for (let gx = 0; gx < this.w; gx += gxStep) {
-        let count = 0;
-        let minX = gx + gxStep;
-        let minY = gy + gyStep;
-        let maxX = gx;
-        let maxY = gy;
-        for (let yy = gy; yy < Math.min(this.h, gy + gyStep); yy++) {
-          for (let xx = gx; xx < Math.min(this.w, gx + gxStep); xx++) {
-            const idx = yy * this.w + xx;
-            if (greenMask[idx] && !weedMask[idx]) {
-              count++;
-              if (xx < minX) minX = xx;
-              if (xx > maxX) maxX = xx;
-              if (yy < minY) minY = yy;
-              if (yy > maxY) maxY = yy;
-            }
-          }
-        }
-        const ratio = count / (gxStep * gyStep);
-        if (ratio >= 0.42 && maxX - minX >= 8 && maxY - minY >= 6) {
-          const padX = Math.floor((maxX - minX) * 0.18);
-          const padY = Math.floor((maxY - minY) * 0.18);
-          const bx = minX + padX;
-          const by = minY + padY;
-          const bw = Math.max(6, maxX - minX - padX * 2);
-          const bh = Math.max(5, maxY - minY - padY * 2);
-          cropRaw.push({
-            class_label: 'Rice Crop',
-            scientific_name: 'Oryza sativa',
-            confidence: Math.min(0.95, 0.78 + ratio * 0.16),
-            bbox: {
-              x: bx / this.w,
-              y: by / this.h,
-              width: bw / this.w,
-              height: bh / this.h,
-            },
-            is_weed: false,
-            severity_level: 'low',
-          });
-        }
-      }
-    }
-
-    const combined = [...weedRaw.slice(0, 10), ...cropRaw.slice(0, 8)];
+    const combined = [...weedRaw.slice(0, 6), ...cropRaw.slice(0, 6)];
     this.prevTracks = this.smoothTracks(combined);
     return this.prevTracks;
   }

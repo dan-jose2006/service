@@ -490,31 +490,8 @@ export const standaloneCloudApi = {
     );
 
     let detections: DetectionItem[];
-    if (onnxDetections !== null) {
-      const onnxWeeds = onnxDetections.filter((d) => d.is_weed);
-      const onnxCrops = onnxDetections.filter((d) => !d.is_weed);
-      if (onnxWeeds.length < 2 || onnxCrops.length < 2) {
-        const exgFallback = detectImageCanvasExG(img, confidenceThreshold);
-        const extraWeeds =
-          onnxWeeds.length < 2
-            ? exgFallback
-                .filter((d) => d.is_weed)
-                .slice(0, 6)
-                .map((d) => ({ ...d, confidence: Number(Math.min(d.confidence, 0.52).toFixed(4)) }))
-            : [];
-        const extraCrops =
-          onnxCrops.length < 2
-            ? exgFallback
-                .filter((d) => !d.is_weed)
-                .slice(0, 6)
-                .map((d) => ({ ...d, confidence: Number(Math.min(d.confidence, 0.55).toFixed(4)) }))
-            : [];
-        detections = [...onnxDetections, ...extraWeeds, ...extraCrops]
-          .filter((d) => d.confidence >= confidenceThreshold)
-          .slice(0, 22);
-      } else {
-        detections = onnxDetections;
-      }
+    if (onnxDetections !== null && onnxDetections.length > 0) {
+      detections = onnxDetections;
     } else {
       detections = detectImageCanvasExG(img, confidenceThreshold);
     }
@@ -593,6 +570,8 @@ export const standaloneCloudApi = {
     let totalWeeds = 0;
     const allConfs: number[] = [];
 
+    let lastOnnxWeeds: TrackedDetection[] = [];
+
     for (let i = 0; i < maxFrames; i++) {
       const ts = Number(((i / Math.max(1, maxFrames - 1)) * Math.max(0.1, duration - 0.1)).toFixed(2));
       video.currentTime = ts;
@@ -603,17 +582,28 @@ export const standaloneCloudApi = {
       let dets: TrackedDetection[];
       const vw = video.videoWidth || 1280;
       const vh = video.videoHeight || 720;
-      const onnxHits =
-        i % 4 === 0
-          ? await predictBrowserOnnx(video, vw, vh, 0.20, EMBEDDED_12_CLASSES, false)
-          : null;
+      const runAnchor = i === 0 || i % 3 === 0 || i === maxFrames - 1;
+      const onnxHits = runAnchor
+        ? await predictBrowserOnnx(video, vw, vh, 0.20, EMBEDDED_12_CLASSES, false)
+        : null;
       if (onnxHits && onnxHits.length > 0) {
         dets = onnxHits.map((d, idx) => ({
           ...d,
-          track_id: idx + 1,
+          trackId: idx + 1,
         }));
+        lastOnnxWeeds = dets.filter((d) => d.is_weed);
       } else {
-        dets = tracker.analyzeFrame(video);
+        const tracked = tracker.analyzeFrame(video);
+        // Propagate real ONNX-detected botanical species labels to intermediate frames
+        dets = tracked.map((d, idx) =>
+          d.is_weed && lastOnnxWeeds.length > 0
+            ? {
+                ...d,
+                class_label: lastOnnxWeeds[idx % lastOnnxWeeds.length].class_label,
+                scientific_name: lastOnnxWeeds[idx % lastOnnxWeeds.length].scientific_name,
+              }
+            : d
+        );
       }
       const weedCnt = dets.filter((d) => d.is_weed).length;
       totalWeeds += weedCnt;

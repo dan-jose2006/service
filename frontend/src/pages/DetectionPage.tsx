@@ -27,6 +27,7 @@ import {
 const IMAGE_MEDIA_KEY = 'active_field_image';
 const IMAGE_ANNOTATED_MEDIA_KEY = 'active_field_annotated_image';
 const IMAGE_WORKSPACE_KEY = 'image_detection_workspace';
+const IMAGE_ENGINE_VERSION = 2;
 
 async function dataUrlToBlob(url?: string | null): Promise<Blob | null> {
   if (!url || !url.startsWith('data:')) return null;
@@ -115,7 +116,7 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
         if (savedState.viewMode === 'annotated' || savedState.viewMode === 'original') {
           setViewMode(savedState.viewMode);
         }
-        if (savedState.analysisResult) {
+        if (savedState.analysisResult && savedState.engineVersion === IMAGE_ENGINE_VERSION) {
           const restoredAnalysis: Analysis = {
             ...savedState.analysisResult,
             annotated_url:
@@ -143,6 +144,7 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
     if (!selectedFile && !analysisResult) return;
     const prev = loadWorkspaceState<any>(IMAGE_WORKSPACE_KEY);
     saveWorkspaceState(IMAGE_WORKSPACE_KEY, {
+      engineVersion: IMAGE_ENGINE_VERSION,
       filename: selectedFile?.name || prev?.filename || 'field_survey.jpg',
       mediaKey: prev?.mediaKey || IMAGE_MEDIA_KEY,
       annotatedMediaKey: prev?.annotatedMediaKey || IMAGE_ANNOTATED_MEDIA_KEY,
@@ -259,6 +261,7 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
         }
 
         const snapshot = {
+          engineVersion: IMAGE_ENGINE_VERSION,
           filename: selectedFile.name,
           mediaKey,
           annotatedMediaKey,
@@ -294,6 +297,7 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
         }
 
         const snapshot = {
+          engineVersion: IMAGE_ENGINE_VERSION,
           filename: selectedFile.name,
           mediaKey,
           annotatedMediaKey,
