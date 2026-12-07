@@ -5,12 +5,18 @@ import {
   HardDrive,
   Shield,
   Cpu,
+  Trash2,
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { api } from '../services/api';
 import { AppSettings } from '../types';
+import {
+  clearPersistedDetectionHistory,
+  clearWorkspaceState,
+  clearMediaBlob,
+} from '../utils/storagePersistence';
 
 export const SettingsPage: React.FC = () => {
   const [settings, setSettings] = useState<AppSettings | null>(null);
@@ -18,6 +24,7 @@ export const SettingsPage: React.FC = () => {
   const [inferenceMode, setInferenceMode] = useState('production');
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [historyCleared, setHistoryCleared] = useState(false);
 
   useEffect(() => {
     const fetchSettings = async () => {
@@ -188,6 +195,32 @@ export const SettingsPage: React.FC = () => {
           <div className="flex items-center justify-between p-3 rounded-2xl bg-white/60 border border-white/80">
             <span className="text-[#1d1d1f]/65">Database Engine</span>
             <span className="font-medium text-[#1d1d1f]">{settings?.database_backend}</span>
+          </div>
+
+          <div className="flex items-center justify-between p-3 rounded-2xl bg-white/60 border border-white/80 gap-3 flex-wrap">
+            <div>
+              <span className="text-[#1d1d1f] font-medium block">Browser Session &amp; Media Persistence</span>
+              <span className="text-[11px] text-[#1d1d1f]/60">
+                IndexedDB media blobs &amp; localStorage detection logs persist across refreshes.
+              </span>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                clearPersistedDetectionHistory();
+                clearWorkspaceState('drone_video_workspace');
+                clearWorkspaceState('image_detection_workspace');
+                void clearMediaBlob('active_drone_video');
+                void clearMediaBlob('active_field_image');
+                void clearMediaBlob('active_field_annotated_image');
+                setHistoryCleared(true);
+                setTimeout(() => setHistoryCleared(false), 3000);
+              }}
+              icon={historyCleared ? <CheckCircle2 className="w-3.5 h-3.5 text-[#00A86B]" /> : <Trash2 className="w-3.5 h-3.5" />}
+            >
+              {historyCleared ? 'Persisted Cache Cleared' : 'Clear History & Cache'}
+            </Button>
           </div>
         </CardContent>
       </Card>

@@ -25,6 +25,11 @@ import {
   YAxis,
   Tooltip,
 } from 'recharts';
+import { api } from '../services/api';
+import {
+  getPersistedDetectionHistory,
+  mergeAndDeduplicateHistory,
+} from '../utils/storagePersistence';
 
 type DetBox = {
   id: string;
@@ -89,6 +94,39 @@ export const OverviewPage: React.FC = () => {
 
   const [detBoxes, setDetBoxes] = useState<DetBox[]>(DETECTION_KEYFRAMES[0]);
   const [recSeconds, setRecSeconds] = useState(24);
+  const [persistedHistory, setPersistedHistory] = useState<any[]>([]);
+  const [summaryTotals, setSummaryTotals] = useState<{ totalScans: number; totalWeeds: number }>({
+    totalScans: 0,
+    totalWeeds: 0,
+  });
+
+  useEffect(() => {
+    let active = true;
+    const localHistory = getPersistedDetectionHistory();
+    const localWeeds = localHistory.reduce((acc, item) => acc + (Number(item?.weed_detections) || 0), 0);
+    setPersistedHistory(localHistory);
+    setSummaryTotals({ totalScans: localHistory.length, totalWeeds: localWeeds });
+
+    Promise.allSettled([
+      api.getDashboardSummary(),
+      api.getHistory({ page: 1, limit: 10 }),
+    ])
+      .then(([summaryResult, historyResult]) => {
+        if (!active) return;
+        const summaryData = summaryResult.status === 'fulfilled' ? summaryResult.value : null;
+        const historyItems = historyResult.status === 'fulfilled' ? historyResult.value.items : [];
+        const merged = mergeAndDeduplicateHistory(historyItems, localHistory);
+        const mergedWeeds = merged.reduce((acc, item) => acc + (Number(item?.weed_detections) || 0), 0);
+        const totalWeeds = Math.max(Number(summaryData?.total_weed_detections || 0), mergedWeeds);
+        const totalScans = Math.max(Number(summaryData?.total_images_analyzed || 0), merged.length);
+        setPersistedHistory(merged);
+        setSummaryTotals({ totalScans, totalWeeds });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let frameIdx = 0;
@@ -207,10 +245,10 @@ export const OverviewPage: React.FC = () => {
             </div>
             <div className="flex items-baseline gap-2">
               <span className="text-[26px] leading-none font-semibold text-[#1d1d1f] tracking-[-0.03em] font-mono tabular-nums">
-                125.4K
+                {summaryTotals.totalScans > 0 ? summaryTotals.totalScans.toLocaleString() : '125.4K'}
               </span>
               <span className="text-[11px] font-medium text-emerald-700 bg-emerald-500/12 rounded-full px-2.5 py-0.5 tabular-nums">
-                ↑ 12.5%
+                {summaryTotals.totalScans > 0 ? 'Live Logs' : '↑ 12.5%'}
               </span>
             </div>
           </div>
@@ -229,10 +267,10 @@ export const OverviewPage: React.FC = () => {
             </div>
             <div className="flex items-baseline gap-2">
               <span className="text-[26px] leading-none font-semibold text-[#1d1d1f] tracking-[-0.03em] font-mono tabular-nums">
-                18.7K
+                {summaryTotals.totalScans > 0 ? summaryTotals.totalWeeds.toLocaleString() : '18.7K'}
               </span>
               <span className="text-[11px] font-medium text-emerald-700 bg-emerald-500/12 rounded-full px-2.5 py-0.5 tabular-nums">
-                ↑ 8.3%
+                {summaryTotals.totalScans > 0 ? 'Saved' : '↑ 8.3%'}
               </span>
             </div>
           </div>
@@ -424,15 +462,26 @@ export const OverviewPage: React.FC = () => {
           </div>
 
           <div className="space-y-2 overflow-y-auto max-h-[268px] pr-0.5">
-            {[
-              { img: '/real_assets/thumb_parthenium_1.jpg', name: 'Parthenium Weed', time: '2m ago', conf: '97.2%', warn: false },
-              { img: '/real_assets/thumb_rice_1.jpg', name: 'Rice Plant', time: '3m ago', conf: '99.1%', warn: false },
-              { img: '/real_assets/thumb_sedge.jpg', name: 'Sedge Weed', time: '5m ago', conf: '94.8%', warn: true },
-              { img: '/real_assets/thumb_parthenium_2.jpg', name: 'Parthenium Weed', time: '7m ago', conf: '96.1%', warn: false },
-            ].map((item, idx) => (
+            {(persistedHistory.length > 0
+              ? persistedHistory.slice(0, 5).map((item: any) => ({
+                  img: item.annotated_url || item.original_url || '/real_assets/thumb_parthenium_1.jpg',
+                  name: item.filename || 'Field Survey Scan',
+                  time: `${item.weed_detections || 0} weeds • ${new Date(item.created_at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
+                  conf: item.confidence_avg ? `${(Number(item.confidence_avg) * 100).toFixed(1)}%` : `${item.weed_detections || 0} weeds`,
+                  warn: Number(item.weed_detections || 0) > 0,
+                  targetRoute: item.analysis_type === 'video' ? '/video' : '/detection',
+                }))
+              : [
+                  { img: '/real_assets/thumb_parthenium_1.jpg', name: 'Parthenium Weed', time: '2m ago', conf: '97.2%', warn: false, targetRoute: '/detection' },
+                  { img: '/real_assets/thumb_rice_1.jpg', name: 'Rice Plant', time: '3m ago', conf: '99.1%', warn: false, targetRoute: '/detection' },
+                  { img: '/real_assets/thumb_sedge.jpg', name: 'Sedge Weed', time: '5m ago', conf: '94.8%', warn: true, targetRoute: '/detection' },
+                  { img: '/real_assets/thumb_parthenium_2.jpg', name: 'Parthenium Weed', time: '7m ago', conf: '96.1%', warn: false, targetRoute: '/detection' },
+                ]
+            ).map((item, idx) => (
               <div
                 key={idx}
-                className="p-2.5 rounded-2xl bg-white/60 hover:bg-white/85 backdrop-blur-md border border-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] flex items-center justify-between transition-all"
+                onClick={() => navigate(item.targetRoute)}
+                className="p-2.5 rounded-2xl bg-white/60 hover:bg-white/85 backdrop-blur-md border border-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] flex items-center justify-between transition-all cursor-pointer"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-9 h-9 rounded-xl overflow-hidden border border-white shrink-0">

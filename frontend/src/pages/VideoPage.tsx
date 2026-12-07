@@ -19,6 +19,18 @@ import {
   drawLiveOverlayBoxes,
   interpolateKeyframeDetections,
 } from '../utils/liveVideoTracker';
+import {
+  saveMediaBlob,
+  loadMediaBlob,
+  clearMediaBlob,
+  saveWorkspaceState,
+  loadWorkspaceState,
+  clearWorkspaceState,
+  appendDetectionHistoryLog,
+} from '../utils/storagePersistence';
+
+const VIDEO_MEDIA_KEY = 'active_drone_video';
+const VIDEO_WORKSPACE_KEY = 'drone_video_workspace';
 
 export const VideoPage: React.FC = () => {
   const [videoFile, setVideoFile] = useState<File | null>(null);
@@ -31,6 +43,9 @@ export const VideoPage: React.FC = () => {
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [liveDetections, setLiveDetections] = useState<TrackedDetection[]>([]);
   const [liveTimestamp, setLiveTimestamp] = useState<number>(0);
+  const [sessionRestored, setSessionRestored] = useState<boolean>(false);
+
+  const hasHydratedRef = useRef<boolean>(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -128,6 +143,79 @@ export const VideoPage: React.FC = () => {
     return () => window.removeEventListener('resize', onResize);
   }, [renderCurrentOverlay]);
 
+  // Restore saved drone video blob & analysis workspace from IndexedDB + localStorage on mount
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const savedState = loadWorkspaceState<any>(VIDEO_WORKSPACE_KEY);
+      const mediaKey = savedState?.mediaKey || VIDEO_MEDIA_KEY;
+      let mediaRecord = await loadMediaBlob(mediaKey);
+      if (!mediaRecord && mediaKey !== VIDEO_MEDIA_KEY) {
+        mediaRecord = await loadMediaBlob(VIDEO_MEDIA_KEY);
+      }
+      if (!active) return;
+
+      let restoredSomething = false;
+
+      if (mediaRecord?.blob) {
+        const restoredFile = new File(
+          [mediaRecord.blob],
+          mediaRecord.name || savedState?.filename || 'drone_survey.mp4',
+          { type: mediaRecord.mimeType || mediaRecord.blob.type || 'video/mp4' }
+        );
+        setVideoFile(restoredFile);
+        setVideoPreview(mediaRecord.url);
+        restoredSomething = true;
+      }
+
+      if (savedState) {
+        if (typeof savedState.maxFrames === 'number') {
+          setMaxFrames(savedState.maxFrames);
+        }
+        if (typeof savedState.showOverlay === 'boolean') {
+          setShowOverlay(savedState.showOverlay);
+        }
+        if (savedState.videoResult) {
+          setVideoResult(savedState.videoResult);
+          const restoredFrame =
+            savedState.selectedFrame ||
+            (savedState.videoResult.frames && savedState.videoResult.frames[0]) ||
+            null;
+          if (restoredFrame) {
+            setSelectedFrame(restoredFrame);
+            setLiveDetections(restoredFrame.detections || []);
+            setLiveTimestamp(restoredFrame.timestamp_sec || 0);
+          }
+          restoredSomething = true;
+        }
+      }
+
+      if (restoredSomething) {
+        setSessionRestored(true);
+      }
+      hasHydratedRef.current = true;
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Persist workspace settings & selection updates cleanly after hydration
+  useEffect(() => {
+    if (!hasHydratedRef.current) return;
+    if (!videoFile && !videoResult) return;
+    const prev = loadWorkspaceState<any>(VIDEO_WORKSPACE_KEY);
+    saveWorkspaceState(VIDEO_WORKSPACE_KEY, {
+      filename: videoFile?.name || prev?.filename || 'drone_survey.mp4',
+      mediaKey: prev?.mediaKey || VIDEO_MEDIA_KEY,
+      maxFrames,
+      showOverlay,
+      videoResult,
+      selectedFrame,
+    });
+  }, [maxFrames, showOverlay, selectedFrame, videoFile, videoResult]);
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
@@ -137,7 +225,21 @@ export const VideoPage: React.FC = () => {
       setSelectedFrame(null);
       setLiveDetections([]);
       setIsPlaying(false);
+      setSessionRestored(false);
       trackerRef.current?.reset();
+
+      void saveMediaBlob(VIDEO_MEDIA_KEY, file, {
+        name: file.name,
+        mimeType: file.type || 'video/mp4',
+      });
+      saveWorkspaceState(VIDEO_WORKSPACE_KEY, {
+        filename: file.name,
+        mediaKey: VIDEO_MEDIA_KEY,
+        maxFrames,
+        showOverlay,
+        videoResult: null,
+        selectedFrame: null,
+      });
     }
   };
 
@@ -148,10 +250,57 @@ export const VideoPage: React.FC = () => {
     try {
       const res = await api.analyzeVideo(videoFile, maxFrames);
       setVideoResult(res);
+      setSessionRestored(false);
+
+      let initialFrame: any = null;
       if (res.frames && res.frames.length > 0) {
         const curT = videoRef.current?.currentTime || 0;
         syncFramePanelFromTime(curT, res.frames);
+        initialFrame = res.frames[0];
       }
+
+      const scanId = res.analysis_id || res.id || `video_${Date.now()}`;
+      const mediaKey = `scan_media_${scanId}`;
+      void saveMediaBlob(mediaKey, videoFile, {
+        name: videoFile.name,
+        mimeType: videoFile.type || 'video/mp4',
+      });
+
+      const snapshot = {
+        filename: videoFile.name,
+        mediaKey,
+        maxFrames,
+        showOverlay,
+        videoResult: res,
+        selectedFrame: initialFrame,
+      };
+      saveWorkspaceState(VIDEO_WORKSPACE_KEY, snapshot);
+
+      const frameDetections = (res.frames || []).flatMap((f: any) => f.detections || []);
+      const totalDet = frameDetections.length || res.total_weed_detections || 0;
+      const weedDet =
+        res.total_weed_detections ??
+        frameDetections.filter((d: any) => d.is_weed !== false && d.class_name !== 'crop').length;
+      const confSum = frameDetections.reduce(
+        (acc: number, d: any) => acc + (typeof d.confidence === 'number' ? d.confidence : 0),
+        0
+      );
+      const confAvg = frameDetections.length > 0 ? confSum / frameDetections.length : 0;
+
+      appendDetectionHistoryLog({
+        id: scanId,
+        filename: videoFile.name,
+        analysis_type: 'video',
+        inference_mode: res.inference_mode || 'local',
+        total_detections: totalDet,
+        weed_detections: weedDet,
+        crop_detections: Math.max(0, totalDet - weedDet),
+        confidence_avg: confAvg,
+        processing_time_ms: res.processing_time_ms || 0,
+        created_at: new Date().toISOString(),
+        detections: frameDetections.slice(0, 60),
+        workspaceSnapshot: snapshot,
+      });
     } catch (err) {
       console.error('Failed to process video:', err);
     } finally {
@@ -173,8 +322,11 @@ export const VideoPage: React.FC = () => {
     setSelectedFrame(null);
     setLiveDetections([]);
     setIsPlaying(false);
+    setSessionRestored(false);
     trackerRef.current?.reset();
     if (fileInputRef.current) fileInputRef.current.value = '';
+    void clearMediaBlob(VIDEO_MEDIA_KEY);
+    clearWorkspaceState(VIDEO_WORKSPACE_KEY);
   };
 
   const displayedDetections: TrackedDetection[] = selectedFrame
@@ -213,7 +365,12 @@ export const VideoPage: React.FC = () => {
             <CardHeader>
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <CardTitle>Video Survey Workspace</CardTitle>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  {sessionRestored && (
+                    <Badge variant="blue" size="sm">
+                      ↺ Session Restored
+                    </Badge>
+                  )}
                   {videoResult && (
                     <Badge variant="emerald" size="sm" className="font-mono tabular-nums">
                       {videoResult.total_weed_detections} weeds across {videoResult.scanned_frames_count} frames
@@ -314,10 +471,10 @@ export const VideoPage: React.FC = () => {
                 variant="outline"
                 size="sm"
                 onClick={handleReset}
-                disabled={!videoFile}
+                disabled={!videoFile && !videoPreview && !videoResult}
                 icon={<RotateCcw className="w-3.5 h-3.5" />}
               >
-                Reset
+                {videoPreview || videoResult ? 'Clear Current Video' : 'Reset'}
               </Button>
               <Button
                 variant="primary"

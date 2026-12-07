@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Search,
   Trash2,
@@ -8,6 +9,7 @@ import {
   ChevronRight,
   FileImage,
   RefreshCw,
+  RotateCcw,
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
@@ -16,8 +18,18 @@ import { Modal } from '../components/ui/Modal';
 import { EmptyState } from '../components/ui/EmptyState';
 import { api } from '../services/api';
 import { Analysis } from '../types';
+import {
+  getPersistedDetectionHistory,
+  removePersistedDetectionHistoryItem,
+  clearPersistedDetectionHistory,
+  mergeAndDeduplicateHistory,
+  saveWorkspaceState,
+  clearWorkspaceState,
+  clearMediaBlob,
+} from '../utils/storagePersistence';
 
 export const HistoryPage: React.FC = () => {
+  const navigate = useNavigate();
   const [analyses, setAnalyses] = useState<Analysis[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(1);
@@ -30,22 +42,53 @@ export const HistoryPage: React.FC = () => {
   const [selectedAnalysis, setSelectedAnalysis] = useState<Analysis | null>(null);
   const [itemToDelete, setItemToDelete] = useState<Analysis | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [showClearModal, setShowClearModal] = useState(false);
 
   const loadHistory = async () => {
     setIsLoading(true);
+    const persisted = getPersistedDetectionHistory();
     try {
       const res = await api.getHistory({
         search: search.trim() || undefined,
         analysis_type: analysisType,
         inference_mode: inferenceMode,
-        page,
-        limit: 10,
+        page: 1,
+        limit: 100,
       });
-      setAnalyses(res.items);
-      setTotalCount(res.total);
-      setPages(res.pages);
+
+      const q = search.trim().toLowerCase();
+      const filteredPersisted = persisted.filter((item: any) => {
+        if (q && !(item.filename || '').toLowerCase().includes(q)) return false;
+        if (analysisType !== 'all' && item.analysis_type !== analysisType) return false;
+        if (inferenceMode !== 'all' && item.inference_mode !== inferenceMode) return false;
+        return true;
+      });
+
+      const merged = mergeAndDeduplicateHistory(res.items || [], filteredPersisted);
+      const limit = 10;
+      const computedPages = Math.max(1, Math.ceil(merged.length / limit));
+      const safePage = Math.min(page, computedPages);
+      const start = (safePage - 1) * limit;
+
+      setAnalyses(merged.slice(start, start + limit));
+      setTotalCount(merged.length);
+      setPages(computedPages);
     } catch (err) {
-      console.error('Failed to load history:', err);
+      console.warn('Backend history unavailable, showing persisted client logs:', err);
+      const q = search.trim().toLowerCase();
+      const filteredPersisted = persisted.filter((item: any) => {
+        if (q && !(item.filename || '').toLowerCase().includes(q)) return false;
+        if (analysisType !== 'all' && item.analysis_type !== analysisType) return false;
+        if (inferenceMode !== 'all' && item.inference_mode !== inferenceMode) return false;
+        return true;
+      });
+      const limit = 10;
+      const computedPages = Math.max(1, Math.ceil(filteredPersisted.length / limit));
+      const safePage = Math.min(page, computedPages);
+      const start = (safePage - 1) * limit;
+      setAnalyses(filteredPersisted.slice(start, start + limit));
+      setTotalCount(filteredPersisted.length);
+      setPages(computedPages);
     } finally {
       setIsLoading(false);
     }
@@ -66,7 +109,12 @@ export const HistoryPage: React.FC = () => {
 
     setIsDeleting(true);
     try {
-      await api.deleteAnalysis(itemToDelete.id);
+      try {
+        await api.deleteAnalysis(itemToDelete.id);
+      } catch {
+        // Record may exist only in client persisted storage
+      }
+      removePersistedDetectionHistoryItem(itemToDelete.id);
       setItemToDelete(null);
       if (selectedAnalysis?.id === itemToDelete.id) {
         setSelectedAnalysis(null);
@@ -77,6 +125,61 @@ export const HistoryPage: React.FC = () => {
     } finally {
       setIsDeleting(false);
     }
+  };
+
+  const handleRestoreScan = (item: any) => {
+    if (item.analysis_type === 'video' || item.workspaceSnapshot?.videoResult) {
+      const snapshot = item.workspaceSnapshot || {
+        filename: item.filename,
+        mediaKey: `scan_media_${item.id}`,
+        maxFrames: 12,
+        showOverlay: true,
+        videoResult: {
+          analysis_id: item.id,
+          filename: item.filename,
+          total_weed_detections: item.weed_detections || 0,
+          scanned_frames_count: 1,
+          processing_time_ms: item.processing_time_ms || 0,
+          frames: [
+            {
+              frame_index: 0,
+              timestamp_sec: 0,
+              weed_count: item.weed_detections || 0,
+              preview_url: item.annotated_url || item.original_url || '',
+              detections: item.detections || [],
+            },
+          ],
+        },
+        selectedFrame: null,
+      };
+      saveWorkspaceState('drone_video_workspace', snapshot);
+      navigate('/video');
+      return;
+    }
+
+    const snapshot = item.workspaceSnapshot || {
+      filename: item.filename,
+      mediaKey: `scan_media_${item.id}`,
+      annotatedMediaKey: `scan_annotated_${item.id}`,
+      fileType: 'image',
+      confidenceThreshold: 0.2,
+      viewMode: 'annotated',
+      analysisResult: item,
+    };
+    saveWorkspaceState('image_detection_workspace', snapshot);
+    navigate('/detection');
+  };
+
+  const handleClearPersistedHistory = () => {
+    clearPersistedDetectionHistory();
+    clearWorkspaceState('drone_video_workspace');
+    clearWorkspaceState('image_detection_workspace');
+    void clearMediaBlob('active_drone_video');
+    void clearMediaBlob('active_field_image');
+    void clearMediaBlob('active_field_annotated_image');
+    setShowClearModal(false);
+    setPage(1);
+    loadHistory();
   };
 
   return (
@@ -128,18 +231,30 @@ export const HistoryPage: React.FC = () => {
       {/* History Table Card */}
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <CardTitle>
               Archived Analysis Records (<span className="font-mono tabular-nums">{totalCount}</span>)
             </CardTitle>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={loadHistory}
-              icon={<RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />}
-            >
-              Refresh
-            </Button>
+            <div className="flex items-center gap-2">
+              {totalCount > 0 && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setShowClearModal(true)}
+                  icon={<Trash2 className="w-3.5 h-3.5" />}
+                >
+                  Clear History
+                </Button>
+              )}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={loadHistory}
+                icon={<RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />}
+              >
+                Refresh
+              </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="p-0">
@@ -198,6 +313,13 @@ export const HistoryPage: React.FC = () => {
                       </td>
                       <td className="p-4 text-right">
                         <div className="flex items-center justify-end gap-1">
+                          <button
+                            onClick={() => handleRestoreScan(item)}
+                            className="w-8 h-8 rounded-full flex items-center justify-center text-[#0066cc] hover:bg-[#0071E3]/10 transition-colors"
+                            title="Restore Scan in Workspace"
+                          >
+                            <RotateCcw className="w-4 h-4" />
+                          </button>
                           <button
                             onClick={() => setSelectedAnalysis(item)}
                             className="w-8 h-8 rounded-full flex items-center justify-center text-[#86868B] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors"
@@ -389,6 +511,40 @@ export const HistoryPage: React.FC = () => {
                 icon={<Trash2 className="w-3.5 h-3.5" />}
               >
                 Delete Record
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* Clear History Confirmation Modal */}
+      {showClearModal && (
+        <Modal
+          isOpen={showClearModal}
+          onClose={() => setShowClearModal(false)}
+          title="Clear Persisted Scan History"
+          description="Removes all locally saved scan logs and active workspace snapshots from browser storage."
+          maxWidth="md"
+        >
+          <div className="space-y-4">
+            <p className="text-xs text-[#86868B] leading-relaxed">
+              This will clear all persisted scan history entries and reset cached drone video and field image workspaces in your browser.
+            </p>
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowClearModal(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={handleClearPersistedHistory}
+                icon={<Trash2 className="w-3.5 h-3.5" />}
+              >
+                Clear History
               </Button>
             </div>
           </div>

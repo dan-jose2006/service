@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Upload,
   Sparkles,
@@ -14,6 +14,29 @@ import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { api } from '../services/api';
 import { Analysis, DetectionItem } from '../types';
+import {
+  saveMediaBlob,
+  loadMediaBlob,
+  clearMediaBlob,
+  saveWorkspaceState,
+  loadWorkspaceState,
+  clearWorkspaceState,
+  appendDetectionHistoryLog,
+} from '../utils/storagePersistence';
+
+const IMAGE_MEDIA_KEY = 'active_field_image';
+const IMAGE_ANNOTATED_MEDIA_KEY = 'active_field_annotated_image';
+const IMAGE_WORKSPACE_KEY = 'image_detection_workspace';
+
+async function dataUrlToBlob(url?: string | null): Promise<Blob | null> {
+  if (!url || !url.startsWith('data:')) return null;
+  try {
+    const res = await fetch(url);
+    return await res.blob();
+  } catch {
+    return null;
+  }
+}
 
 interface DetectionPageProps {
   mode?: 'detection' | 'classification';
@@ -44,18 +67,121 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
   const [viewMode, setViewMode] = useState<'annotated' | 'original'>('annotated');
   const [selectedDetection, setSelectedDetection] = useState<DetectionItem | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [sessionRestored, setSessionRestored] = useState<boolean>(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const hasHydratedRef = useRef<boolean>(false);
+
+  // Restore saved image/video blob and detection workspace from IndexedDB + localStorage on mount
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const savedState = loadWorkspaceState<any>(IMAGE_WORKSPACE_KEY);
+      const mediaKey = savedState?.mediaKey || IMAGE_MEDIA_KEY;
+      let mediaRecord = await loadMediaBlob(mediaKey);
+      if (!mediaRecord && mediaKey !== IMAGE_MEDIA_KEY) {
+        mediaRecord = await loadMediaBlob(IMAGE_MEDIA_KEY);
+      }
+
+      const annotatedMediaKey = savedState?.annotatedMediaKey || IMAGE_ANNOTATED_MEDIA_KEY;
+      let annotatedRecord = await loadMediaBlob(annotatedMediaKey);
+      if (!annotatedRecord && annotatedMediaKey !== IMAGE_ANNOTATED_MEDIA_KEY) {
+        annotatedRecord = await loadMediaBlob(IMAGE_ANNOTATED_MEDIA_KEY);
+      }
+
+      if (!active) return;
+
+      let restoredSomething = false;
+
+      if (mediaRecord?.blob) {
+        const mimeType = mediaRecord.mimeType || mediaRecord.blob.type || 'image/jpeg';
+        const restoredFile = new File(
+          [mediaRecord.blob],
+          mediaRecord.name || savedState?.filename || 'field_survey.jpg',
+          { type: mimeType }
+        );
+        setSelectedFile(restoredFile);
+        setFileType(savedState?.fileType || (mimeType.startsWith('video/') ? 'video' : 'image'));
+        setPreviewUrl(mediaRecord.url);
+        restoredSomething = true;
+      } else if (savedState?.analysisResult?.original_url) {
+        setPreviewUrl(savedState.analysisResult.original_url);
+      }
+
+      if (savedState) {
+        if (typeof savedState.confidenceThreshold === 'number') {
+          setConfidenceThreshold(savedState.confidenceThreshold);
+        }
+        if (savedState.viewMode === 'annotated' || savedState.viewMode === 'original') {
+          setViewMode(savedState.viewMode);
+        }
+        if (savedState.analysisResult) {
+          const restoredAnalysis: Analysis = {
+            ...savedState.analysisResult,
+            annotated_url:
+              annotatedRecord?.url || savedState.analysisResult.annotated_url || '',
+          };
+          setAnalysisResult(restoredAnalysis);
+          restoredSomething = true;
+        }
+      }
+
+      if (restoredSomething) {
+        setSessionRestored(true);
+      }
+      hasHydratedRef.current = true;
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Persist workspace view/threshold changes after initial hydration
+  useEffect(() => {
+    if (!hasHydratedRef.current) return;
+    if (!selectedFile && !analysisResult) return;
+    const prev = loadWorkspaceState<any>(IMAGE_WORKSPACE_KEY);
+    saveWorkspaceState(IMAGE_WORKSPACE_KEY, {
+      filename: selectedFile?.name || prev?.filename || 'field_survey.jpg',
+      mediaKey: prev?.mediaKey || IMAGE_MEDIA_KEY,
+      annotatedMediaKey: prev?.annotatedMediaKey || IMAGE_ANNOTATED_MEDIA_KEY,
+      fileType,
+      confidenceThreshold,
+      viewMode,
+      analysisResult,
+    });
+  }, [confidenceThreshold, viewMode, fileType, selectedFile, analysisResult]);
+
+  const persistSelectedInputFile = (file: File, nextFileType: 'image' | 'video') => {
+    setSessionRestored(false);
+    void saveMediaBlob(IMAGE_MEDIA_KEY, file, {
+      name: file.name,
+      mimeType: file.type || (nextFileType === 'video' ? 'video/mp4' : 'image/jpeg'),
+    });
+    void clearMediaBlob(IMAGE_ANNOTATED_MEDIA_KEY);
+    saveWorkspaceState(IMAGE_WORKSPACE_KEY, {
+      filename: file.name,
+      mediaKey: IMAGE_MEDIA_KEY,
+      annotatedMediaKey: IMAGE_ANNOTATED_MEDIA_KEY,
+      fileType: nextFileType,
+      confidenceThreshold,
+      viewMode: 'original',
+      analysisResult: null,
+    });
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      const isVideo = file.type.startsWith('video/');
+      const nextType = file.type.startsWith('video/') ? 'video' : 'image';
       setSelectedFile(file);
-      setFileType(isVideo ? 'video' : 'image');
+      setFileType(nextType);
       setPreviewUrl(URL.createObjectURL(file));
       setAnalysisResult(null);
       setErrorMsg(null);
+      setSelectedDetection(null);
+      persistSelectedInputFile(file, nextType);
     }
   };
 
@@ -63,12 +189,14 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
     e.preventDefault();
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       const file = e.dataTransfer.files[0];
-      const isVideo = file.type.startsWith('video/');
+      const nextType = file.type.startsWith('video/') ? 'video' : 'image';
       setSelectedFile(file);
-      setFileType(isVideo ? 'video' : 'image');
+      setFileType(nextType);
       setPreviewUrl(URL.createObjectURL(file));
       setAnalysisResult(null);
       setErrorMsg(null);
+      setSelectedDetection(null);
+      persistSelectedInputFile(file, nextType);
     }
   };
 
@@ -115,10 +243,72 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
         };
         setAnalysisResult(mapped);
         setViewMode('annotated');
+        setSessionRestored(false);
+
+        const scanId = mapped.id || `scan_${Date.now()}`;
+        const mediaKey = `scan_media_${scanId}`;
+        const annotatedMediaKey = `scan_annotated_${scanId}`;
+        void saveMediaBlob(mediaKey, selectedFile, {
+          name: selectedFile.name,
+          mimeType: selectedFile.type || 'video/mp4',
+        });
+        const annotBlob = await dataUrlToBlob(mapped.annotated_url);
+        if (annotBlob) {
+          void saveMediaBlob(IMAGE_ANNOTATED_MEDIA_KEY, annotBlob, { name: `annotated_${selectedFile.name}.jpg`, mimeType: 'image/jpeg' });
+          void saveMediaBlob(annotatedMediaKey, annotBlob, { name: `annotated_${selectedFile.name}.jpg`, mimeType: 'image/jpeg' });
+        }
+
+        const snapshot = {
+          filename: selectedFile.name,
+          mediaKey,
+          annotatedMediaKey,
+          fileType: 'video' as const,
+          confidenceThreshold,
+          viewMode: 'annotated' as const,
+          analysisResult: mapped,
+        };
+        saveWorkspaceState(IMAGE_WORKSPACE_KEY, snapshot);
+        appendDetectionHistoryLog({
+          ...mapped,
+          id: scanId,
+          crop_detections: Math.max(0, (mapped.total_detections || 0) - (mapped.weed_detections || 0)),
+          workspaceSnapshot: snapshot,
+        });
       } else {
         const result = await api.analyzeImage(selectedFile, confidenceThreshold, 'image');
         setAnalysisResult(result);
         setViewMode('annotated');
+        setSessionRestored(false);
+
+        const scanId = result.id || `scan_${Date.now()}`;
+        const mediaKey = `scan_media_${scanId}`;
+        const annotatedMediaKey = `scan_annotated_${scanId}`;
+        void saveMediaBlob(mediaKey, selectedFile, {
+          name: selectedFile.name,
+          mimeType: selectedFile.type || 'image/jpeg',
+        });
+        const annotBlob = await dataUrlToBlob(result.annotated_url);
+        if (annotBlob) {
+          void saveMediaBlob(IMAGE_ANNOTATED_MEDIA_KEY, annotBlob, { name: `annotated_${selectedFile.name}.jpg`, mimeType: 'image/jpeg' });
+          void saveMediaBlob(annotatedMediaKey, annotBlob, { name: `annotated_${selectedFile.name}.jpg`, mimeType: 'image/jpeg' });
+        }
+
+        const snapshot = {
+          filename: selectedFile.name,
+          mediaKey,
+          annotatedMediaKey,
+          fileType: 'image' as const,
+          confidenceThreshold,
+          viewMode: 'annotated' as const,
+          analysisResult: result,
+        };
+        saveWorkspaceState(IMAGE_WORKSPACE_KEY, snapshot);
+        appendDetectionHistoryLog({
+          ...result,
+          id: scanId,
+          crop_detections: Math.max(0, (result.total_detections || 0) - (result.weed_detections || 0)),
+          workspaceSnapshot: snapshot,
+        });
       }
     } catch (err: any) {
       setErrorMsg(err.message || 'Analysis failed. Please try again.');
@@ -134,7 +324,11 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
     setAnalysisResult(null);
     setErrorMsg(null);
     setSelectedDetection(null);
+    setSessionRestored(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
+    void clearMediaBlob(IMAGE_MEDIA_KEY);
+    void clearMediaBlob(IMAGE_ANNOTATED_MEDIA_KEY);
+    clearWorkspaceState(IMAGE_WORKSPACE_KEY);
   };
 
   const loadReferenceFieldImage = async () => {
@@ -143,9 +337,12 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
       const blob = await res.blob();
       const file = new File([blob], 'crop_row_weed_survey.jpg', { type: 'image/jpeg' });
       setSelectedFile(file);
+      setFileType('image');
       setPreviewUrl(URL.createObjectURL(file));
       setAnalysisResult(null);
       setErrorMsg(null);
+      setSelectedDetection(null);
+      persistSelectedInputFile(file, 'image');
     } catch (e) {
       loadSamplePaddyImage();
     }
@@ -290,6 +487,11 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <CardTitle>Pinpointed Image Workspace</CardTitle>
+                  {sessionRestored && (
+                    <Badge variant="blue" size="sm">
+                      ↺ Session Restored
+                    </Badge>
+                  )}
                   {analysisResult && (
                     <div className="flex items-center gap-1.5">
                       <span className="text-[11px] px-3 py-0.5 rounded-full bg-indigo-500/12 border border-indigo-400/25 text-indigo-700 font-mono tabular-nums font-medium">
@@ -427,10 +629,10 @@ export const DetectionPage: React.FC<DetectionPageProps> = ({ mode = 'detection'
                   variant="outline"
                   size="md"
                   onClick={handleReset}
-                  disabled={!selectedFile}
+                  disabled={!selectedFile && !previewUrl && !analysisResult}
                   icon={<RotateCcw className="w-4 h-4" />}
                 >
-                  Reset
+                  {previewUrl || analysisResult ? 'Clear / New Scan' : 'Reset'}
                 </Button>
               </div>
 
