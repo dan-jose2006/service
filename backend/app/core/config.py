@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -6,23 +7,44 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent
 BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
 
+
+def _resolve_writable_storage(preferred: Path) -> Path:
+    try:
+        preferred.mkdir(parents=True, exist_ok=True)
+        if os.access(preferred, os.W_OK):
+            return preferred
+    except Exception:
+        pass
+    fallback = Path("/tmp/riceguard_storage")
+    fallback.mkdir(parents=True, exist_ok=True)
+    return fallback
+
+
+DEFAULT_STORAGE_DIR = _resolve_writable_storage(BASE_DIR / "storage")
+DEFAULT_DB_PATH = (
+    BASE_DIR / "riceguard.db"
+    if os.access(BASE_DIR, os.W_OK)
+    else DEFAULT_STORAGE_DIR / "riceguard.db"
+)
+
+
 class Settings(BaseSettings):
     PROJECT_NAME: str = "RiceGuard AI"
-    VERSION: str = "1.0.0"
+    VERSION: str = "2.0.0"
     API_V1_STR: str = "/api"
     ENVIRONMENT: str = "development"
 
     # Database
-    DATABASE_URL: str = f"sqlite:///{BASE_DIR / 'riceguard.db'}"
+    DATABASE_URL: str = f"sqlite:///{DEFAULT_DB_PATH}"
 
     # Storage paths (using pathlib for cross-platform Linux/HPC/Windows support)
-    STORAGE_DIR: Path = BASE_DIR / "storage"
-    UPLOAD_DIR: Path = BASE_DIR / "storage" / "uploads"
-    PROCESSED_DIR: Path = BASE_DIR / "storage" / "processed"
+    STORAGE_DIR: Path = DEFAULT_STORAGE_DIR
+    UPLOAD_DIR: Path = DEFAULT_STORAGE_DIR / "uploads"
+    PROCESSED_DIR: Path = DEFAULT_STORAGE_DIR / "processed"
     MODELS_DIR: Path = BASE_DIR / "storage" / "models"
 
     # AI Inference Configuration
-    INFERENCE_MODE: str = "demo"  # 'demo' or 'production'
+    INFERENCE_MODE: str = "production"  # 'demo' or 'production'
     MODEL_PATH: str = str(BASE_DIR / "storage" / "models" / "rice_weed_detector.onnx")
     MODEL_FORMAT: str = "onnx"  # 'onnx' or 'pytorch'
     INFERENCE_DEVICE: str = "auto"  # 'auto', 'cpu', 'cuda'

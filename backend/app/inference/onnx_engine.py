@@ -197,8 +197,16 @@ class ONNXInferenceEngine(BaseInferenceEngine):
             weed_probs = preds[:, 5:]
             weed_total_prob = np.sum(weed_probs, axis=1)
             best_weed_cls = np.argmax(weed_probs, axis=1) + 1
+            max_weed = np.max(weed_probs, axis=1)
+            # Aggregate multi-species weed probability cleanly without amplifying <0.10 noise
             weed_conf = np.clip(
-                np.max(weed_probs, axis=1) * 2.2 + weed_total_prob * 0.5, 0.0, 0.98
+                np.where(
+                    max_weed >= 0.12,
+                    max_weed + 0.45 * (weed_total_prob - max_weed),
+                    weed_total_prob * 0.75,
+                ),
+                0.0,
+                0.98,
             )
             is_weed = weed_conf >= crop_probs
             scores = np.where(is_weed, weed_conf, crop_probs)
@@ -225,7 +233,7 @@ class ONNXInferenceEngine(BaseInferenceEngine):
         x2 = np.clip((cx + bw / 2.0 - dw) / ratio, 0.0, float(orig_w))
         y2 = np.clip((cy + bh / 2.0 - dh) / ratio, 0.0, float(orig_h))
 
-        max_box_area = orig_w * orig_h * (0.24 if (orig_w > 700 or orig_h > 700) else 0.55)
+        max_box_area = orig_w * orig_h * 0.55
         valid = ((x2 - x1) >= 4.0) & ((y2 - y1) >= 4.0) & (((x2 - x1) * (y2 - y1)) < max_box_area)
         if not np.any(valid):
             return [], [], []
@@ -247,6 +255,7 @@ class ONNXInferenceEngine(BaseInferenceEngine):
         confidence_threshold: float = 0.20,
         run_onnx: bool = True,
         preferred_weed_cids: Optional[List[int]] = None,
+        use_tiles: bool = True,
     ) -> Tuple[List[DetectionItem], float]:
         if not self.is_loaded or self.session is None or self.input_name is None:
             raise RuntimeError(
@@ -262,31 +271,64 @@ class ONNXInferenceEngine(BaseInferenceEngine):
         onnx_weed_cids: List[int] = []
 
         if run_onnx:
-            o_boxes, o_scores, o_cids = self._run_onnx_single_pass(image, confidence_threshold)
-            all_boxes.extend(o_boxes)
-            all_scores.extend(o_scores)
-            all_cids.extend(o_cids)
-            onnx_weed_cids = [c for c in o_cids if c > 0]
+            regions: List[Tuple[int, int, int, int]] = [(0, 0, orig_w, orig_h)]
+            if use_tiles and (orig_w > 700 or orig_h > 700):
+                mw = max(320, int(orig_w * 0.58))
+                mh = max(320, int(orig_h * 0.58))
+                regions.extend([
+                    (0, 0, mw, mh),
+                    (orig_w - mw, 0, orig_w, mh),
+                    (0, orig_h - mh, mw, orig_h),
+                    (orig_w - mw, orig_h - mh, orig_w, orig_h),
+                ])
 
-        hint_cids = onnx_weed_cids or preferred_weed_cids
-        f_boxes, f_scores, f_cids = extract_hybrid_foliage_boxes(
-            image, preferred_weed_cids=hint_cids, max_weeds=12, max_crops=10
-        )
-        all_boxes.extend(f_boxes)
-        all_scores.extend(f_scores)
-        all_cids.extend(f_cids)
+            for x0, y0, x1, y1 in regions:
+                tile = image[y0:y1, x0:x1]
+                o_boxes, o_scores, o_cids = self._run_onnx_single_pass(tile, confidence_threshold)
+                for bx, sc, cid in zip(o_boxes, o_scores, o_cids):
+                    all_boxes.append([bx[0] + x0, bx[1] + y0, bx[2] + x0, bx[3] + y0])
+                    all_scores.append(sc)
+                    all_cids.append(cid)
+                    if cid > 0:
+                        onnx_weed_cids.append(cid)
+
+        onnx_weed_count = len(onnx_weed_cids)
+        onnx_crop_count = sum(1 for c in all_cids if c == 0)
+
+        # Only supplement with morphological ExG fallback if ONNX missed sparse targets
+        # or on fast non-ONNX intermediate video frames — never let heuristics outscore ONNX.
+        need_exg_weeds = (not run_onnx) or onnx_weed_count < 2
+        need_exg_crops = (not run_onnx) or onnx_crop_count < 2
+        if need_exg_weeds or need_exg_crops:
+            hint_cids = onnx_weed_cids or preferred_weed_cids
+            f_boxes, f_scores, f_cids = extract_hybrid_foliage_boxes(
+                image,
+                preferred_weed_cids=hint_cids,
+                max_weeds=12 if not run_onnx else (6 if need_exg_weeds else 0),
+                max_crops=10 if not run_onnx else (6 if need_exg_crops else 0),
+            )
+            for bx, sc, cid in zip(f_boxes, f_scores, f_cids):
+                capped_sc = sc if not run_onnx else min(sc, 0.52 if cid > 0 else 0.55)
+                if capped_sc >= confidence_threshold:
+                    all_boxes.append(bx)
+                    all_scores.append(capped_sc)
+                    all_cids.append(cid)
 
         detections: List[DetectionItem] = []
         if all_boxes:
             b_arr = np.array(all_boxes, dtype=np.float32)
             s_arr = np.array(all_scores, dtype=np.float32)
-            keep = nms_boxes_agnostic(b_arr, s_arr, iou_threshold=0.45)
+            c_arr = np.array(all_cids, dtype=np.int32)
 
-            # Cap to top 22 detections while guaranteeing weeds + crops representation
-            if len(keep) > 22:
-                weed_k = [k for k in keep if all_cids[k] > 0][:12]
-                crop_k = [k for k in keep if all_cids[k] == 0][: 22 - len(weed_k)]
-                keep = weed_k + crop_k
+            # Run NMS separately for weeds vs crops so overlapping crop rows never suppress real weeds
+            weed_idx = np.where(c_arr > 0)[0]
+            crop_idx = np.where(c_arr == 0)[0]
+            keep_weeds = [int(weed_idx[k]) for k in nms_boxes_agnostic(b_arr[weed_idx], s_arr[weed_idx], iou_threshold=0.45)] if len(weed_idx) else []
+            keep_crops = [int(crop_idx[k]) for k in nms_boxes_agnostic(b_arr[crop_idx], s_arr[crop_idx], iou_threshold=0.45)] if len(crop_idx) else []
+
+            keep_weeds.sort(key=lambda k: float(s_arr[k]), reverse=True)
+            keep_crops.sort(key=lambda k: float(s_arr[k]), reverse=True)
+            keep = keep_weeds[:12] + keep_crops[:10]
 
             for det_idx, k in enumerate(keep, start=1):
                 x1, y1, x2, y2 = b_arr[k]

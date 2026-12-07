@@ -1,12 +1,15 @@
 import logging
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from backend.app.core.config import settings
+from backend.app.core.config import BASE_DIR, settings
 from backend.app.database.session import init_db
 from backend.app.api.router import api_router
+
+FRONTEND_DIST_DIR = BASE_DIR / "frontend" / "dist"
 
 # Configure logging
 logging.basicConfig(
@@ -59,9 +62,19 @@ app.mount("/storage", StaticFiles(directory=str(settings.STORAGE_DIR)), name="st
 # Mount API routers
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
+if (FRONTEND_DIST_DIR / "assets").exists():
+    app.mount(
+        "/assets",
+        StaticFiles(directory=str(FRONTEND_DIST_DIR / "assets")),
+        name="frontend-assets",
+    )
+
 
 @app.get("/")
 def root():
+    index_file = FRONTEND_DIST_DIR / "index.html"
+    if index_file.exists():
+        return FileResponse(str(index_file))
     return {
         "app": settings.PROJECT_NAME,
         "version": settings.VERSION,
@@ -70,3 +83,23 @@ def root():
         "api_prefix": settings.API_V1_STR,
         "mode": settings.INFERENCE_MODE,
     }
+
+
+@app.get("/{full_path:path}")
+def serve_spa(full_path: str):
+    if full_path.startswith(("api/", "storage/", "docs", "redoc", "openapi.json")):
+        raise HTTPException(status_code=404, detail="Not found")
+
+    if FRONTEND_DIST_DIR.exists():
+        dist_root = FRONTEND_DIST_DIR.resolve()
+        candidate = (dist_root / full_path).resolve()
+        try:
+            if candidate.is_relative_to(dist_root) and candidate.is_file():
+                return FileResponse(str(candidate))
+        except Exception:
+            pass
+        index_file = dist_root / "index.html"
+        if index_file.exists():
+            return FileResponse(str(index_file))
+
+    raise HTTPException(status_code=404, detail="Frontend bundle not found")

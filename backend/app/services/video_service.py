@@ -114,6 +114,7 @@ class VideoService:
                                 confidence_threshold=conf_thr,
                                 run_onnx=use_onnx,
                                 preferred_weed_cids=cached_weed_cids or None,
+                                use_tiles=False,
                             )
                             if use_onnx:
                                 found_cids = [

@@ -6,7 +6,7 @@ echo ============================================================
 echo   RiceGuard AI - 1-Click Production + GitHub Deploy
 echo ============================================================
 
-echo [1/4] Building production React frontend (frontend\dist)...
+echo [1/3] Building local React frontend check (frontend\dist)...
 cd frontend
 call npm run build
 if errorlevel 1 (
@@ -15,17 +15,14 @@ if errorlevel 1 (
 )
 cd ..
 
-echo [2/4] Preparing SPA 404.html fallback...
-copy /Y "frontend\dist\index.html" "frontend\dist\404.html" >nul
-
-echo [3/4] Deploying static production site to Hugging Face Spaces...
+echo [2/3] Deploying Free Static Space + In-Browser 50k ONNX WASM to Hugging Face...
 python deploy_hf.py
 if errorlevel 1 (
     echo ERROR: Hugging Face Spaces deployment failed.
     exit /b 1
 )
 
-echo [4/4] Committing and pushing latest code to GitHub...
+echo [3/3] Committing and pushing latest code to GitHub...
 git add .
 git diff --cached --quiet
 if errorlevel 1 (
